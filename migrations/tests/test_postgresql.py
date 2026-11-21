@@ -403,7 +403,7 @@ def test_failed_revision_is_rolled_back(database, tmp_path, monkeypatch):
     (target / "versions/0005_success.py").write_text(
         "from alembic import op\n"
         "revision = '0005_success'\n"
-        "down_revision = '0006_deals'\n"
+        "down_revision = '0008_stress_curves'\n"
         "def upgrade():\n"
         "    op.execute('CREATE TABLE public.committed_probe(id integer)')\n"
         "def downgrade():\n"
@@ -442,7 +442,7 @@ def test_failed_revision_is_rolled_back(database, tmp_path, monkeypatch):
             text("SELECT pg_advisory_unlock(:key)"), {"key": cli.LOCK_KEY}
         )
         connection.commit()
-    cli.migrate("downgrade", "0006_deals")
+    cli.migrate("downgrade", "0008_stress_curves")
 
 
 def test_upgrade_from_legacy_auth_preserves_actor(database):

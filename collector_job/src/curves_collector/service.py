@@ -4,9 +4,9 @@ from datetime import datetime, timedelta, timezone
 logger = logging.getLogger(__name__)
 
 
-def collect(source, repository, start=None, end=None):
+def collect(source, repository, start=None, end=None, acquire_lock=True):
     """Load an explicit date interval or an overlapping incremental interval."""
-    if not repository.acquire_lock():
+    if acquire_lock and not repository.acquire_lock():
         logger.info("Another collector holds the lock; skipping")
         return 0
     today = datetime.now(timezone(timedelta(hours=3))).date()

@@ -22,6 +22,13 @@ SELECT
 
 GRANT USAGE ON SCHEMA market TO curves_collector;
 
+GRANT USAGE ON SCHEMA ref, app, calc, mart TO curves_collector;
+GRANT SELECT ON ref.bucket_set, ref.time_bucket, app.methodology_version,
+    app.scenario, mart.v_latest_curve TO curves_collector;
+GRANT SELECT, INSERT, UPDATE ON calc.curve_run, calc.run_scenario,
+    calc.base_curve_point, calc.base_point_source, calc.stressed_curve_point TO curves_collector;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA calc TO curves_collector;
+
 GRANT
 SELECT
 ,
