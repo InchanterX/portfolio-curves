@@ -11,4 +11,4 @@ patches:
 - path: enable.yaml
 images:
 - name: registry.faberge-eggs.ru/curves/collector-job
-  newTag: sha-77a94229fd25e8ef80782296c19bd91b4c80df84
+  newTag: sha-c6a71a863d406ae3e12c8cc3304146bef45f476a
