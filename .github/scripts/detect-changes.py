@@ -14,6 +14,7 @@ COMPONENTS = {
     "migrations": "migrations",
     "collector-job": "collector_job",
     "metabase": "metabase",
+    "metabase-provision": "metabase_provision",
 }
 SHARED = [".github/scripts/detect-changes.py", ".github/workflows/cicd.yml"]
 
