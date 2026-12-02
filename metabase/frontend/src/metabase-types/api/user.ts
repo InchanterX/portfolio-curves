@@ -79,6 +79,7 @@ export interface User extends BaseUser {
   has_question_and_dashboard: boolean;
   slack_account_status?: "active" | "inactive" | null;
   can_write_any_collection: boolean;
+  can_access_trash?: boolean;
   personal_collection_id: CollectionId | null;
   tenant_collection_id: CollectionId | null;
   sso_source:

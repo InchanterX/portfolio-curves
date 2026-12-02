@@ -3,7 +3,6 @@ import { useMemo, useRef, useState } from "react";
 import { c, t } from "ttag";
 
 import { skipToken, useListCardsQuery } from "metabase/api";
-import { BookmarkToggle } from "metabase/common/components/BookmarkToggle";
 import { ConfirmModal } from "metabase/common/components/ConfirmModal";
 import { ToolbarButton } from "metabase/common/components/ToolbarButton";
 import { UploadInput } from "metabase/common/components/upload";
@@ -40,8 +39,6 @@ interface Props {
 }
 
 export const QuestionActions = ({
-  isBookmarked,
-  onToggleBookmark,
   onOpenModal,
   question,
   onSetQueryBuilderMode,
@@ -55,10 +52,6 @@ export const QuestionActions = ({
     {
       id: "query-builder-info-sidebar",
       perform: onInfoClick,
-    },
-    {
-      id: "query-builder-bookmark",
-      perform: onToggleBookmark,
     },
   ]);
 
@@ -125,15 +118,6 @@ export const QuestionActions = ({
   return (
     <>
       <Divider orientation="vertical" my="xxs" />
-      {!question.isArchived() && (
-        <Box className={ViewTitleHeaderS.ViewHeaderIconButtonContainer}>
-          <BookmarkToggle
-            onCreateBookmark={onToggleBookmark}
-            onDeleteBookmark={onToggleBookmark}
-            isBookmarked={isBookmarked}
-          />
-        </Box>
-      )}
       <Box className={ViewTitleHeaderS.ViewHeaderIconButtonContainer}>
         <ToolbarButton
           className={ViewTitleHeaderS.ViewHeaderIconButton}

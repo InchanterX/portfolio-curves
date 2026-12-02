@@ -386,6 +386,7 @@
    [:has_model                  :boolean]
    [:slack_account_status       [:maybe [:enum "active" "inactive"]]]
    [:can_write_any_collection   :boolean]
+   [:can_access_trash           :boolean]
    [:sso_source                 [:maybe :keyword]]
    [:has_used_password          :boolean]
    [:locale                     [:maybe :string]]
@@ -417,6 +418,7 @@
       maybe-add-sso-source
       add-custom-homepage-info
       add-can-write-any-collection
+      (assoc :can_access_trash (perms/trash-access-allowed? (api/current-user-info)))
       (assoc :slack_account_status (sso/slack-account-status api/*current-user-id*))))
 
 (api.macros/defendpoint :delete "/:id/slack" :- ::api/generic-204-no-content

@@ -117,6 +117,7 @@
   dashboard's. View access to the dashboard is enough to subscribe to it:
   https://github.com/metabase/metabase/pull/17722"
   [cards channels requested]
+  (api/check-403 (notification/curves-user-notifications-enabled))
   (perms/check-has-application-permission :subscription false)
   (let [pulse-data (without-collection-for-dashboard-subscription requested)]
     (api/create-check :model/Pulse (assoc pulse-data :cards cards))

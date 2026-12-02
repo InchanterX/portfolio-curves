@@ -470,8 +470,9 @@
         :else
         (vary-meta collection assoc :can_read
                    (boolean
-                    (or (is-trash? collection)
-                        (and (not (audit-collection-hidden? id))
+                    (if (is-trash? collection)
+                      (perms/trash-access-allowed? (api/current-user-info))
+                      (and (not (audit-collection-hidden? id))
                              (or (collection.root/unrestricted-snippets? collection)
                                  (perms/collection-permission-at-least? (get permissions id) :read))))))))))
 

@@ -2,6 +2,14 @@
   (:require
    [metabase.settings.core :refer [defsetting]]))
 
+(defsetting curves-user-notifications-enabled
+  "Whether user-created question alerts and dashboard subscriptions are enabled."
+  :default    true
+  :type       :boolean
+  :visibility :admin
+  :export?    false
+  :audit      :getter)
+
 (defsetting notification-thread-pool-size
   "The size of the thread pool used to send notifications."
   :default    3

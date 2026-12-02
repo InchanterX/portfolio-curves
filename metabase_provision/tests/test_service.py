@@ -32,6 +32,7 @@ class FakeMetabase:
         self.setup_calls = []
         self.login_calls = []
         self.invited = []
+        self.homepage_dashboard = None
 
     def wait_healthy(self):
         pass
@@ -80,6 +81,9 @@ class FakeMetabase:
     def set_collection_permissions(self, group_id, permission):
         self.collection_permissions[group_id] = permission
 
+    def set_homepage_dashboard(self, dashboard_id):
+        self.homepage_dashboard = dashboard_id
+
     def _new_id(self):
         self._next_id += 1
         return self._next_id
@@ -102,7 +106,7 @@ def test_first_run_sets_up_admin_and_roles():
 
     assert api.setup_calls == [("token", "admin@example.com", "Portfolio curves")]
     assert api.login_calls == []
-    editors = api.groups()[-1]
+    editors = next(group for group in api.groups() if group.name == "Editors")
     assert editors.name == "Editors"
     assert api.data_permissions[(ALL_USERS.id, CURVES_DB.id)] == VIEWER_DATA_PERMISSIONS
     assert api.data_permissions[(editors.id, CURVES_DB.id)] == EDITOR_DATA_PERMISSIONS
@@ -126,7 +130,7 @@ def test_existing_editors_group_is_reused():
 
     provision(api, make_settings())
 
-    assert len(api.groups()) == 3
+    assert len(api.groups()) == 4
     assert api.collection_permissions[editors.id] == EDITOR_COLLECTION_PERMISSION
 
 
@@ -150,7 +154,7 @@ def test_editor_emails_are_invited_and_assigned():
         editor_emails=("editor@example.com", "new@example.com")))
 
     assert api.invited == ["new@example.com"]
-    editors = api.groups()[-1]
+    editors = next(group for group in api.groups() if group.name == "Editors")
     assert (editors.id, existing.id) in api.memberships
     invited = api.users()[-1]
     assert (editors.id, invited.id) in api.memberships
@@ -181,3 +185,12 @@ def test_second_run_converges_to_the_same_state():
     assert (api.data_permissions, api.collection_permissions,
             api.memberships) == first_state
     assert [group.name for group in api.groups()].count("Editors") == 1
+    assert [group.name for group in api.groups()].count("Trash access") == 1
+
+
+def test_configured_homepage_and_trash_group():
+    api = FakeMetabase(groups=[ALL_USERS, ADMINS], databases=[CURVES_DB])
+    provision(api, make_settings(homepage_dashboard_id=123))
+    assert api.homepage_dashboard == 123
+    trash_group = next(group for group in api.groups() if group.name == "Trash access")
+    assert api.group_members(trash_group.id) == []
