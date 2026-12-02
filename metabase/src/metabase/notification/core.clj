@@ -6,6 +6,7 @@
    [metabase.notification.payload.core]
    [metabase.notification.seed]
    [metabase.notification.send]
+   [metabase.notification.settings]
    [potemkin :as p]))
 
 (comment
@@ -25,7 +26,9 @@
   seed-notification!]
  [metabase.notification.send
   send-notification!
-  shutdown!])
+  shutdown!]
+ [metabase.notification.settings
+  curves-user-notifications-enabled])
 
 (defmacro with-skip-sending-notification
   "Execute `body` with [[metabase.notification.events.notification/*skip-sending-notification?*]] bound to `skip?`."

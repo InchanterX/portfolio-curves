@@ -70,18 +70,17 @@ const AddDataModalContent = ({
   const tabs = useMemo(() => {
     const result: Tabs[] = [
       {
-        name: t`Database`,
-        value: "db",
-        iconName: "database",
-      },
-      {
-        name: t`CSV`,
+        name: t`Portfolios and scenarios`,
         value: "csv",
         iconName: "table2",
       },
     ] satisfies Tabs[];
 
-    if (isHosted) {
+    if (isAdmin) {
+      result.unshift({ name: t`Database`, value: "db", iconName: "database" });
+    }
+
+    if (isAdmin && isHosted) {
       result.push({
         name: t`Google Sheets`,
         value: "gsheets",
@@ -90,7 +89,7 @@ const AddDataModalContent = ({
     }
 
     return result;
-  }, [isHosted]);
+  }, [isAdmin, isHosted]);
 
   const handleTabChange = (tabValue: AddDataTab | null) => {
     if (tabValue === null || tabValue === activeTab) {
@@ -103,8 +102,8 @@ const AddDataModalContent = ({
   };
 
   useEffect(() => {
-    setActiveTab(initialTab ?? DEFAULT_TAB);
-  }, [initialTab]);
+    setActiveTab(isAdmin ? initialTab ?? DEFAULT_TAB : "csv");
+  }, [initialTab, isAdmin]);
 
   return (
     // Hides itself, but stays mounted, while the purchase confirmation is up,

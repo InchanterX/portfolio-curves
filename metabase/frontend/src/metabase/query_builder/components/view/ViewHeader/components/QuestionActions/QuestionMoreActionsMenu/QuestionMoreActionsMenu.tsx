@@ -2,12 +2,8 @@ import { Fragment, type JSX, useState } from "react";
 import { c, t } from "ttag";
 import _ from "underscore";
 
-import { isInstanceAnalyticsCollection } from "metabase/common/collections/utils";
 import { ToolbarButton } from "metabase/common/components/ToolbarButton";
-import {
-  canManageSubscriptions as canManageSubscriptionsSelector,
-  useUserAcknowledgement,
-} from "metabase/current-user";
+import { useUserAcknowledgement } from "metabase/current-user";
 import { useRegisterShortcut } from "metabase/palette/hooks/useRegisterShortcut";
 import { PLUGIN_MODERATION } from "metabase/plugins";
 import { MODAL_TYPES } from "metabase/querying/constants";
@@ -34,7 +30,6 @@ import { DatasetMetadataStrengthIndicator } from "../../../../sidebars/DatasetMa
 import { shouldShowQuestionSettingsSidebar } from "../../../../sidebars/QuestionSettingsSidebar";
 
 import QuestionActionsS from "./QuestionActions.module.css";
-import { QuestionAlertsMenuItem } from "./QuestionAlertsMenuItem";
 
 const ADD_TO_DASH_TESTID = "add-to-dashboard-button";
 const MOVE_TESTID = "move-button";
@@ -63,7 +58,6 @@ export const QuestionMoreActionsMenu = ({
   const underlyingQuestion = useSelector(getQuestionWithoutComposing);
 
   const dispatch = useDispatch();
-  const canManageSubscriptions = useSelector(canManageSubscriptionsSelector);
 
   const isQuestion = question.type() === "question";
   const isModel = question.type() === "model";
@@ -74,8 +68,6 @@ export const QuestionMoreActionsMenu = ({
   const isStandaloneQuestion =
     isQuestion && !_.isNumber(question.dashboardId());
 
-  const collection = question.collection();
-  const isAnalytics = collection && isInstanceAnalyticsCollection(collection);
 
   const hasCollectionPermissions = question.canWrite();
   const enableSettingsSidebar = shouldShowQuestionSettingsSidebar(question);
@@ -127,13 +119,6 @@ export const QuestionMoreActionsMenu = ({
       >
         {t`Add to dashboard`}
       </Menu.Item>
-    ),
-    canManageSubscriptions && !isModel && !isAnalytics && (
-      <QuestionAlertsMenuItem
-        key="alerts"
-        question={question}
-        onClick={() => onOpenModal(MODAL_TYPES.CREATE_ALERT)}
-      />
     ),
     ...PLUGIN_MODERATION.useCardMenuItems(question.card(), reload),
     hasCollectionPermissions && isModelOrMetric && hasDataPermissions && (

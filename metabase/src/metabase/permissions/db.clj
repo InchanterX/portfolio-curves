@@ -545,6 +545,13 @@
   [lower-name :- :string]
   (t2/exists? :model/PermissionsGroup :%lower.name lower-name))
 
+(defn user-in-named-group?
+  "Whether a user belongs to the named non-magic internal group."
+  [user-id group-name]
+  (when-let [group-id (t2/select-one-pk :model/PermissionsGroup
+                                      :name group-name :magic_group_type nil :is_tenant_group false)]
+    (t2/exists? :model/PermissionsGroupMembership :user_id user-id :group_id group-id)))
+
 (mu/defn groups-except-magic-type
   "The PermissionsGroups other than the magic group of `magic-group-type`."
   [magic-group-type :- :string]

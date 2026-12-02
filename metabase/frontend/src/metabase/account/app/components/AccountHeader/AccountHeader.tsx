@@ -32,7 +32,6 @@ export const AccountHeader = ({
         ? [{ name: t`Authentication`, value: Urls.accountAuthentication() }]
         : []),
       { name: t`Login History`, value: Urls.accountLoginHistory() },
-      { name: t`Notifications`, value: Urls.accountNotifications() },
     ],
     [hasAuthenticationTab],
   );

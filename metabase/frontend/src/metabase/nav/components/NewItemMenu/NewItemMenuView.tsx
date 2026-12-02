@@ -4,8 +4,6 @@ import { t } from "ttag";
 
 import { ForwardRefLink } from "metabase/common/components/Link";
 import { getUserCanWriteToCollections } from "metabase/current-user";
-import { NewMenuItemAIExploration } from "metabase/metabot/components/NewMenuItemAIExploration";
-import { useUserMetabotPermissions } from "metabase/metabot/hooks";
 import { useQuestionFromOptsBuilder } from "metabase/metadata-store";
 import { useDispatch, useSelector } from "metabase/redux";
 import { setOpenModal } from "metabase/redux/ui";
@@ -45,14 +43,8 @@ export const NewItemMenuView = ({
 
   const canWriteToCollections = useSelector(getUserCanWriteToCollections);
 
-  const { hasNlqAccess } = useUserMetabotPermissions();
-
   const menuItems = useMemo(() => {
     const items = [];
-
-    if (hasDataAccess && hasNlqAccess) {
-      items.push(<NewMenuItemAIExploration key="nlq" />);
-    }
 
     if (hasDataAccess) {
       items.push(
@@ -108,18 +100,6 @@ export const NewItemMenuView = ({
       );
     }
 
-    items.push(
-      <Menu.Item
-        key="document"
-        component={ForwardRefLink}
-        to="/document/new"
-        onClick={onCloseNavbar}
-        leftSection={<Icon name="document" />}
-      >
-        {t`Document`}
-      </Menu.Item>,
-    );
-
     return items;
   }, [
     hasDataAccess,
@@ -129,7 +109,6 @@ export const NewItemMenuView = ({
     hasDatabaseWithJsonEngine,
     dispatch,
     canWriteToCollections,
-    hasNlqAccess,
     onCloseNavbar,
     buildQuestion,
   ]);

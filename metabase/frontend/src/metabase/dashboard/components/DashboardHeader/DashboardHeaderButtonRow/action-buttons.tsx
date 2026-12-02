@@ -41,7 +41,7 @@ export const dashboardActionButtons: Record<
   },
   [DASHBOARD_ACTION.ADD_LINK_CARD]: {
     component: AddLinkOrEmbedButton,
-    enabled: ({ isEditing }) => isEditing,
+    enabled: () => false,
   },
   [DASHBOARD_ACTION.ADD_SECTION]: {
     component: AddSectionButton,
@@ -53,8 +53,7 @@ export const dashboardActionButtons: Record<
   },
   [DASHBOARD_ACTION.ADD_ACTION_ELEMENT]: {
     component: AddActionElementButton,
-    enabled: ({ isEditing, canEdit, hasModelActionsEnabled }) =>
-      isEditing && canEdit && hasModelActionsEnabled,
+    enabled: () => false,
   },
   [DASHBOARD_ACTION.EXTRA_EDIT_BUTTONS_MENU]: {
     component: ExtraEditButtonsMenu,
@@ -73,7 +72,7 @@ export const dashboardActionButtons: Record<
   },
   [DASHBOARD_ACTION.DASHBOARD_SUBSCRIPTIONS_BUTTON]: {
     component: DashboardSubscriptionsButton,
-    enabled: ({ isEditing, dashboard }) => !isEditing && !dashboard?.archived,
+    enabled: () => false,
   },
   [DASHBOARD_ACTION.REFRESH_WIDGET]: {
     component: () => <RefreshWidget />,
@@ -85,7 +84,7 @@ export const dashboardActionButtons: Record<
   },
   [DASHBOARD_ACTION.DASHBOARD_BOOKMARK]: {
     component: DashboardBookmark,
-    enabled: ({ isEditing, dashboard }) => !isEditing && !dashboard.archived,
+    enabled: () => false,
   },
   [DASHBOARD_ACTION.DASHBOARD_INFO]: {
     component: () => <DashboardInfoButton />,
@@ -146,7 +145,7 @@ export const dashboardActionButtons: Record<
   },
   // Modular embedding
   [DASHBOARD_ACTION.DASHBOARD_SUBSCRIPTIONS]: {
-    enabled: ({ withSubscriptions }) => withSubscriptions,
+    enabled: () => false,
     component: () => <PLUGIN_NOTIFICATIONS_SDK.DashboardSubscriptionsButton />,
   },
   [DASHBOARD_ACTION.REFRESH_INDICATOR]: {

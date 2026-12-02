@@ -22,6 +22,9 @@ def provision(api: MetabaseApi, settings: Settings) -> None:
     editors = _ensure_group(api, settings.editors_group)
     _apply_permissions(api, settings, all_users, editors)
     _assign_editors(api, settings, editors)
+    _ensure_group(api, "Trash access")
+    if settings.homepage_dashboard_id is not None:
+        api.set_homepage_dashboard(settings.homepage_dashboard_id)
 
 
 def _authenticate(api: MetabaseApi, settings: Settings) -> None:

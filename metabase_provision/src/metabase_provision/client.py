@@ -100,6 +100,16 @@ class MetabaseClient:
                       params={"force": "true", "skip_graph": "true"},
                       json={"groups": {str(group_id): {"root": permission}}})
 
+    def set_homepage_dashboard(self, dashboard_id: int) -> None:
+        dashboard = self._request("GET", f"/api/dashboard/{dashboard_id}").json()
+        if dashboard.get("archived"):
+            raise ValueError("The homepage dashboard is archived")
+        self._request("PUT", "/api/setting", json={
+            "custom-homepage": True,
+            "custom-homepage-dashboard": dashboard_id,
+            "landing-page": "",
+        })
+
     def _use_session(self, response: httpx.Response) -> None:
         session_id = response.json().get("id") or response.cookies.get(
             "metabase.SESSION")

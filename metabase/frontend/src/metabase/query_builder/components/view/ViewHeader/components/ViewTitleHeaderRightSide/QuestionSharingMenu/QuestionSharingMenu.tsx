@@ -1,25 +1,20 @@
-import { useDisclosure } from "@mantine/hooks";
 import { useMemo } from "react";
 import { t } from "ttag";
 
 import { isInstanceAnalyticsCollection } from "metabase/common/collections/utils";
 import { getUserIsAdmin } from "metabase/current-user";
 import { CopyLinkButton } from "metabase/embedding/components/SharingMenu/ActionButtons/CopyLinkButton";
-import { EmbedButton } from "metabase/embedding/components/SharingMenu/ActionButtons/EmbedButton";
-import { InviteToViewModal } from "metabase/embedding/components/SharingMenu/InviteToViewModal";
 import {
   COPY_TIMEOUT_MS,
   LinkCopiedTooltipLabel,
 } from "metabase/embedding/components/SharingMenu/LinkCopiedTooltipLabel";
 import { CopyPublicLinkMenuItem } from "metabase/embedding/components/SharingMenu/MenuItems/CopyPublicLinkMenuItem";
-import { InviteToViewMenuItem } from "metabase/embedding/components/SharingMenu/MenuItems/InviteToViewMenuItem";
 import { PublicLinkMenuItem } from "metabase/embedding/components/SharingMenu/MenuItems/PublicLinkMenuItem";
 import {
   SharingButton,
   SharingMenu,
 } from "metabase/embedding/components/SharingMenu/SharingMenu";
 import type { QuestionSharingModalType } from "metabase/embedding/components/SharingMenu/types";
-import { GUEST_EMBED_EMBEDDING_TYPE } from "metabase/embedding/constants";
 import { useSharingModal } from "metabase/embedding/hooks/use-sharing-modal";
 import { trackPublicLinkCopied } from "metabase/embedding/lib/analytics";
 import { MODAL_TYPES } from "metabase/querying/constants";
@@ -86,13 +81,11 @@ function AdminQuestionSharingMenu({ question }: { question: Question }) {
       resourceType: "question",
     },
   );
-  const [isInviteOpen, { open: openInvite, close: closeInvite }] =
-    useDisclosure();
   const isPublicSharingEnabled = useSetting("enable-public-sharing");
   // Creating a public link is a write, so hide that action when the question is
   // not writable (e.g. a remote-synced entity on a read-only instance). An
   // existing public link stays visible either way — viewing and copying it are
-  // reads. Embedding stays available; its Publish button is disabled instead.
+  // reads.
   const canWrite = question.canWrite();
   const hasPublicLink = Boolean(question.publicUUID?.());
   const shareUrl = useQuestionAppUrl(question);
@@ -100,16 +93,8 @@ function AdminQuestionSharingMenu({ question }: { question: Question }) {
   return (
     <Flex>
       <SharingMenu
-        actions={
-          <>
-            <CopyLinkButton url={shareUrl} />
-            <EmbedButton
-              onClick={() => setModalType(GUEST_EMBED_EMBEDDING_TYPE)}
-            />
-          </>
-        }
+        actions={<CopyLinkButton url={shareUrl} />}
       >
-        <InviteToViewMenuItem onClick={openInvite} />
         {isPublicSharingEnabled && (hasPublicLink || canWrite) && (
           <PublicLinkMenuItem
             hasPublicLink={hasPublicLink}
@@ -123,19 +108,6 @@ function AdminQuestionSharingMenu({ question }: { question: Question }) {
           target={<Box h="2rem" />}
           isOpen
           onClose={() => setModalType(null)}
-        />
-      )}
-      {isInviteOpen && (
-        <InviteToViewModal
-          title={t`Invite someone to view this question`}
-          shareUrl={shareUrl}
-          triggeredFrom="question"
-          inviteTarget={{
-            type: "question",
-            id: question.id(),
-            name: question.card().name,
-          }}
-          onClose={closeInvite}
         />
       )}
     </Flex>

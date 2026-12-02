@@ -44,11 +44,6 @@ export const getAdminPaths: () => AdminPath[] = () => {
       path: "/admin/performance",
       key: "performance",
     },
-    {
-      getName: () => t`Help`,
-      path: "/admin/help",
-      key: "help",
-    },
   ];
 
   return items;

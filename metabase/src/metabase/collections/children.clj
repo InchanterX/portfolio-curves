@@ -63,6 +63,8 @@
   (cond->>
    (collections.db/collections-matching
     {:where [:and
+             (when-not (perms/trash-access-allowed? (api/current-user-info))
+               [:and [:not= :id (collection/trash-collection-id)] [:not :archived]])
              (case archived
                nil nil
                false [:and

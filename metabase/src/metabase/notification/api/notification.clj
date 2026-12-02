@@ -184,6 +184,8 @@
 (mu/defn create-notification! :- ::models.notification/FullyHydratedNotification
   "Create a notification with permission checks, hydration, email notifications, and event publishing."
   [notification-info :- ::CreateNotificationParams]
+  (when (contains? #{:notification/card :notification/dashboard} (:payload_type notification-info))
+    (api/check-403 (notification/curves-user-notifications-enabled)))
   (api/create-check :model/Notification notification-info)
   (let [notification (models.notification/hydrate-notification
                       (models.notification/create-notification!

@@ -1,6 +1,7 @@
 import { c, t } from "ttag";
 
 import { CollapseSection } from "metabase/common/components/CollapseSection";
+import { getUserIsAdmin } from "metabase/current-user";
 import { useSelector } from "metabase/redux";
 import { getEntityTypes } from "metabase/redux/embedding-data-picker";
 import { useUserSetting } from "metabase/settings";
@@ -25,15 +26,14 @@ export const BrowseNavSection = ({
   onAddDataModalOpen: () => void;
   hasDataAccess: boolean;
 }) => {
-  const BROWSE_MODELS_URL = "/browse/models";
   const BROWSE_DATA_URL = "/browse/databases";
-  const BROWSE_METRICS_URL = "/browse/metrics";
 
   const [expandBrowse = true, setExpandBrowse] = useUserSetting(
     "expand-browse-in-nav",
   );
 
   const canAddData = useCanAddData();
+  const isAdmin = useSelector(getUserIsAdmin);
   const entityTypes = useSelector(getEntityTypes);
   const isEmbeddingIframe = isWithinIframe();
 
@@ -69,7 +69,7 @@ export const BrowseNavSection = ({
       role="section"
       aria-label={t`Data`}
     >
-      {hasDataAccess &&
+      {isAdmin && hasDataAccess &&
         (!isEmbeddingIframe || entityTypes.includes("table")) && (
           <SidebarLink
             icon="database"
@@ -82,29 +82,6 @@ export const BrowseNavSection = ({
           </SidebarLink>
         )}
 
-      {(!isEmbeddingIframe || entityTypes.includes("model")) && (
-        <SidebarLink
-          icon="model"
-          url={BROWSE_MODELS_URL}
-          isSelected={nonEntityItem?.url?.startsWith(BROWSE_MODELS_URL)}
-          onClick={onItemSelect}
-          aria-label={t`Browse models`}
-        >
-          {t`Models`}
-        </SidebarLink>
-      )}
-
-      {!isEmbeddingIframe && (
-        <SidebarLink
-          icon="metric"
-          url={BROWSE_METRICS_URL}
-          isSelected={nonEntityItem?.url?.startsWith(BROWSE_METRICS_URL)}
-          onClick={onItemSelect}
-          aria-label={t`Browse metrics`}
-        >
-          {t`Metrics`}
-        </SidebarLink>
-      )}
     </CollapseSection>
   );
 };

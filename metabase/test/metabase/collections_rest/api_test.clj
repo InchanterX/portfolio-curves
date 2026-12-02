@@ -3761,6 +3761,17 @@
   (testing "Trash collection is NOT included if `exclude-archived` is passed"
     (is (not (some #(= (:id %) (collection/trash-collection-id)) (mt/user-http-request :crowberto :get 200 "collection/tree" :exclude-archived "true"))))))
 
+(deftest curves-trash-access-group-test
+  (mt/with-temporary-setting-values [curves-trash-access-group "Trash access test"]
+    (mt/with-temp [:model/PermissionsGroup group {:name "Trash access test"}]
+      (let [trash-id (collection/trash-collection-id)]
+        (is (not-any? #(= trash-id (:id %)) (mt/user-http-request :rasta :get 200 "collection/tree")))
+        (mt/user-http-request :rasta :get 403 "collection/trash")
+        (mt/user-http-request :crowberto :get 200 "collection/trash")
+        (mt/with-temp [:model/PermissionsGroupMembership _ {:user_id (mt/user->id :rasta) :group_id (:id group)}]
+          (is (= trash-id (:id (mt/user-http-request :rasta :get 200 "collection/trash"))))
+          (is (some #(= trash-id (:id %)) (mt/user-http-request :rasta :get 200 "collection/tree"))))))))
+
 (defn- get-item-with-id-in-coll
   [coll-id item-id]
   (->> (get-items :crowberto coll-id)

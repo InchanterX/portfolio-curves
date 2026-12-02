@@ -1,5 +1,6 @@
 (ns metabase.upload.api-test
   (:require
+   [clojure.data.csv :as csv]
    [clojure.java.io :as io]
    [clojure.string :as str]
    [clojure.test :refer :all]
@@ -7,7 +8,53 @@
    [metabase.upload.api :as upload.api]
    [metabase.upload.core :as upload]
    [metabase.upload.impl-test :as upload-test]
-   [toucan2.core :as t2]))
+   [toucan2.core :as t2])
+  (:import
+   (java.io File)
+   (org.apache.poi.xssf.usermodel XSSFWorkbook)))
+
+(set! *warn-on-reflection* true)
+
+(defn- example-xlsx! [^File file formula?]
+  (with-open [workbook (XSSFWorkbook.)
+              output (io/output-stream file)]
+    (let [sheet (.createSheet workbook "Scenario")
+          header (.createRow sheet 0)
+          row (.createRow sheet 1)]
+      (.setCellValue (.createCell header 0) "bucket_no")
+      (.setCellValue (.createCell header 1) "shift_pp")
+      (.setCellValue (.createCell row 0) (double 1))
+      (if formula?
+        (.setCellFormula (.createCell row 1) "1+1")
+        (.setCellValue (.createCell row 1) (double -0.5)))
+      (.write workbook output))))
+
+(deftest xlsx-conversion-test
+  (let [source (File/createTempFile "scenario-" ".xlsx")
+        target (File/createTempFile "scenario-" ".csv")]
+    (try
+      (example-xlsx! source false)
+      (@#'upload.api/convert-xlsx! source target)
+      (with-open [reader (io/reader target)]
+        (is (= [["bucket_no" "shift_pp"] ["1.0" "-0.5"]]
+               (vec (csv/read-csv reader)))))
+      (finally
+        (io/delete-file source :silently)
+        (io/delete-file target :silently)))))
+
+(deftest xlsx-formulas-are-rejected-test
+  (let [source (File/createTempFile "scenario-" ".xlsx")]
+    (try
+      (example-xlsx! source true)
+      (is (= 422 (:status (@#'upload.api/from-xlsx! {:filename "scenario.xlsx" :file source}))))
+      (finally (io/delete-file source :silently)))))
+
+(deftest invalid-xlsx-is-rejected-test
+  (let [source (File/createTempFile "scenario-" ".xlsx")]
+    (try
+      (spit source "not a workbook")
+      (is (= 422 (:status (@#'upload.api/from-xlsx! {:filename "scenario.xlsx" :file source}))))
+      (finally (io/delete-file source :silently)))))
 
 (defn- upload-example-csv-via-api!
   "Upload a small CSV file to the given collection ID. Default args can be overridden"
