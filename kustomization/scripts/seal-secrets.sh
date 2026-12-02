@@ -25,7 +25,10 @@ read_password migrator_password 'curves_migrator password'
 read_password collector_password 'curves_collector password'
 read_password reader_password 'metabase_reader password'
 read_password metabase_password 'metabase_app password'
-passwords=("$pg_password" "$migrator_password" "$collector_password" "$reader_password" "$metabase_password")
+read -r -p 'Metabase admin email: ' admin_email
+[[ "$admin_email" == *@* ]] || { printf 'Invalid admin email\n' >&2; exit 1; }
+read_password admin_password 'Metabase admin password'
+passwords=("$pg_password" "$migrator_password" "$collector_password" "$reader_password" "$metabase_password" "$admin_password")
 for ((i=0; i<${#passwords[@]}; i++)); do
   for ((j=i+1; j<${#passwords[@]}; j++)); do
     [[ "${passwords[i]}" != "${passwords[j]}" ]] || { printf 'Use distinct role passwords\n' >&2; exit 1; }
@@ -48,7 +51,7 @@ printf '\n'
 [[ -n "$harbor_user" && -n "$harbor_password" ]] || { printf 'Harbor credentials must not be empty\n' >&2; exit 1; }
 temporary=$(mktemp -d)
 cleanup() {
-  unset pg_password migrator_password collector_password reader_password metabase_password encryption_key harbor_password passwords
+  unset pg_password migrator_password collector_password reader_password metabase_password admin_email admin_password encryption_key harbor_password passwords
   rm -rf -- "$temporary"
 }
 trap cleanup EXIT
@@ -61,13 +64,15 @@ seal() {
   kubectl create secret generic "$name" --namespace "$namespace" "$@" --dry-run=client -o json |
     kubeseal --cert "$temporary/controller.pem" --scope strict --format yaml > "$temporary/$app/$name.yaml"
 }
-for app in postgres migrations collector-job metabase; do mkdir -p "$temporary/$app"; done
+for app in postgres migrations collector-job metabase metabase-provision; do mkdir -p "$temporary/$app"; done
 printf '%s' "$pg_password" > "$temporary/admin"
 printf '%s' "$migrator_password" > "$temporary/migrator"
 printf '%s' "$collector_password" > "$temporary/collector"
 printf '%s' "$reader_password" > "$temporary/reader"
 printf '%s' "$metabase_password" > "$temporary/metabase-password"
 printf '%s' "$encryption_key" > "$temporary/encryption"
+printf '%s' "$admin_email" > "$temporary/admin-email"
+printf '%s' "$admin_password" > "$temporary/admin-password"
 seal postgres postgres-auth --from-file="POSTGRES_PASSWORD=$temporary/admin"
 seal postgres postgres-bootstrap --from-file="MIGRATOR_PASSWORD=$temporary/migrator" \
   --from-file="COLLECTOR_PASSWORD=$temporary/collector" --from-file="READER_PASSWORD=$temporary/reader" \
@@ -76,13 +81,15 @@ seal migrations postgres-auth --from-file="POSTGRES_PASSWORD=$temporary/migrator
 seal collector-job postgres-auth --from-file="POSTGRES_PASSWORD=$temporary/collector"
 seal metabase metabase-auth --from-file="MB_DB_PASS=$temporary/metabase-password" \
   --from-file="MB_ENCRYPTION_SECRET_KEY=$temporary/encryption"
+seal metabase-provision metabase-admin --from-file="MB_ADMIN_EMAIL=$temporary/admin-email" \
+  --from-file="MB_ADMIN_PASSWORD=$temporary/admin-password"
 printf '%s\n' "$harbor_user" "$harbor_password" |
   jq -Rn '[inputs] | {auths: {"registry.faberge-eggs.ru": {username: .[0], password: .[1], auth: ((.[0] + ":" + .[1]) | @base64)}}}' > "$temporary/dockerconfig"
-for app in migrations collector-job metabase; do
+for app in migrations collector-job metabase metabase-provision; do
   seal "$app" harbor-pull-secret --type=kubernetes.io/dockerconfigjson --from-file=".dockerconfigjson=$temporary/dockerconfig"
 done
 # Publish only after every encryption operation succeeded.
-for app in postgres migrations collector-job metabase; do
+for app in postgres migrations collector-job metabase metabase-provision; do
   destination="$root/$app/overlays/$environment"
   for sealed in "$temporary/$app/"*.yaml; do
     filename=$(basename -- "$sealed")

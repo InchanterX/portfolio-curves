@@ -9,3 +9,4 @@ resources:
 - collector-job.yaml
 - migrations.yaml
 - metabase.yaml
+- metabase-provision.yaml
