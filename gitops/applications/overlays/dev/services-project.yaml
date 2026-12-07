@@ -17,6 +17,8 @@ spec:
     namespace: curves-migrations-dev
   - server: https://kubernetes.default.svc
     namespace: curves-metabase-dev
+  - server: https://kubernetes.default.svc
+    namespace: curves-metabase-provision-dev
   orphanedResources:
     warn: true
   clusterResourceWhitelist: []
