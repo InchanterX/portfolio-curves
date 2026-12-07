@@ -19,7 +19,7 @@ def test_secret_preparation_is_repeatable_and_failure_safe(tmp_path, newline):
     script = tmp_path / "kustomization/scripts/seal-secrets.sh"
     script.parent.mkdir(parents=True)
     shutil.copyfile(SCRIPT, script)
-    for app in ("postgres", "migrations", "collector-job", "metabase"):
+    for app in ("postgres", "migrations", "collector-job", "metabase", "metabase-provision"):
         overlay = tmp_path / f"kustomization/{app}/overlays/dev"
         overlay.mkdir(parents=True)
         (overlay / "kustomization.yaml").write_bytes(
@@ -45,10 +45,17 @@ def test_secret_preparation_is_repeatable_and_failure_safe(tmp_path, newline):
         f"{role}_password_123456"
         for role in ("admin", "migrator", "collector", "reader", "metabase")
     ]
+    admin_email = "admin@example.com"
+    admin_password = "metabase_admin_password_123456"
     key = "0" * 64
 
     def run(mode="", fail=False):
-        values = passwords + ([] if mode else [key]) + ["harbor-user", "harbor-secret"]
+        values = (
+            passwords
+            + [admin_email, admin_password]
+            + ([] if mode else [key])
+            + ["harbor-user", "harbor-secret"]
+        )
         command = 'export PATH="$PWD/bin:$PATH"; '
         if fail:
             command += "export FAIL_SEAL=1; "
@@ -77,13 +84,14 @@ def test_secret_preparation_is_repeatable_and_failure_safe(tmp_path, newline):
         "migrations": ["postgres-auth.yaml", "harbor-pull-secret.yaml"],
         "collector-job": ["postgres-auth.yaml", "harbor-pull-secret.yaml"],
         "metabase": ["metabase-auth.yaml", "harbor-pull-secret.yaml"],
+        "metabase-provision": ["metabase-admin.yaml", "harbor-pull-secret.yaml"],
     }.items():
         lines = (
             tmp_path / f"kustomization/{app}/overlays/dev/kustomization.yaml"
         ).read_text().splitlines()
         for name in required:
             assert lines.count("- " + name) == 1
-    for secret in passwords + [key, "harbor-secret"]:
+    for secret in passwords + [admin_email, admin_password, key, "harbor-secret"]:
         assert secret.encode() not in result.stdout + result.stderr
     initial = manifests()
     assert run().returncode == 0

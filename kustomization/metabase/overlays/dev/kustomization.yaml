@@ -10,4 +10,4 @@ patches:
 - path: configuration.yaml
 images:
 - name: registry.faberge-eggs.ru/curves/metabase
-  newTag: sha-e05ece96682e4fff87ca5f2631541302c3a8f686
+  newTag: sha-c6a71a863d406ae3e12c8cc3304146bef45f476a
