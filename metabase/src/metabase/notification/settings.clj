@@ -1,9 +1,10 @@
 (ns metabase.notification.settings
   (:require
-   [metabase.settings.core :refer [defsetting]]))
+   [metabase.settings.core :refer [defsetting]]
+   [metabase.util.i18n :refer [deferred-tru]]))
 
 (defsetting curves-user-notifications-enabled
-  "Whether user-created question alerts and dashboard subscriptions are enabled."
+  (deferred-tru "Whether user-created question alerts and dashboard subscriptions are enabled.")
   :default    true
   :type       :boolean
   :visibility :admin
