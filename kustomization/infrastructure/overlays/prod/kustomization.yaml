@@ -14,3 +14,4 @@ resources:
 - metabase-namespace.yaml
 - metabase-limitrange.yaml
 - metabase-quota.yaml
+- metabase-provision-namespace.yaml
