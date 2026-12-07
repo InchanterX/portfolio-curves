@@ -34,6 +34,24 @@ spec:
           value: metabase_app
         - name: MB_DB_USER
           value: metabase_app
+        - name: MB_SITE_NAME
+          value: Portfolio Curves
+        - name: MB_MCP_ENABLED
+          value: 'false'
+        - name: MB_TRANSFORMS_ENABLED
+          value: 'false'
+        - name: MB_CURVES_TRASH_ACCESS_GROUP
+          value: Trash access
+        - name: MB_CURVES_USER_NOTIFICATIONS_ENABLED
+          value: 'false'
+        - name: MB_ENABLE_EMBEDDING_MODULAR
+          value: 'false'
+        - name: MB_ENABLE_EMBEDDING_SDK
+          value: 'false'
+        - name: MB_ENABLE_EMBEDDING_INTERACTIVE
+          value: 'false'
+        - name: MB_ENABLE_EMBEDDING_SIDECAR
+          value: 'false'
         - name: JAVA_OPTS
           value: -Xms256m -Xmx1g -XX:+ExitOnOutOfMemoryError
         - name: MB_DB_PASS

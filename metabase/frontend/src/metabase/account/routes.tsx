@@ -4,8 +4,6 @@ import type { State } from "metabase/redux/store";
 import { Route, type RouteComponent, redirect } from "metabase/router";
 import * as Urls from "metabase/urls";
 
-import { getNotificationRoutes } from "./notifications/routes";
-
 /**
  * The account pages, in their own chunk. `IsAuthenticated` stays eager: it has
  * to decide before there is anything to show.
@@ -58,7 +56,7 @@ export const getAccountRoutes = (
           path="password"
           element={redirect(Urls.accountAuthentication())}
         />
-        {getNotificationRoutes()}
+        <Route path="notifications/*" element={redirect(Urls.accountSettings())} />
       </Route>
     </Route>
   );

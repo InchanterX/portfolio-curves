@@ -592,18 +592,21 @@
   "The function to send a notification. Defaults to `notification.send/send-notification-async!`."
   [notification :- ::notification.payload/Notification
    & {:keys [] :as options} :- [:maybe Options]]
-  (let [options (merge *default-options* options)
-        sync?   (:notification/sync? options)]
-    ;; with-task-run is a no-op if already nested (e.g., from scheduler)
-    (task-history/with-task-run (some-> (notification->task-run-info notification)
-                                        (assoc :auto-complete sync?))
-      (log/with-context {:notification_id (:id notification)
-                         :payload_type    (:payload_type notification)}
-        (let [notification (vary-meta notification assoc :notification/triggered-at-ns (u/start-timer))]
-          (log/debugf "Will be send %s" (if sync? "synchronously" "asynchronously"))
-          (if sync?
-            (send-notification-sync! notification)
-            (send-notification-async! notification)))))))
+  (if (and (not (notification.settings/curves-user-notifications-enabled))
+           (contains? #{:notification/card :notification/dashboard} (:payload_type notification)))
+    {:status :skipped :skip_reason (tru "User notifications are disabled.")}
+    (let [options (merge *default-options* options)
+          sync?   (:notification/sync? options)]
+      ;; with-task-run is a no-op if already nested (e.g., from scheduler)
+      (task-history/with-task-run (some-> (notification->task-run-info notification)
+                                          (assoc :auto-complete sync?))
+        (log/with-context {:notification_id (:id notification)
+                           :payload_type    (:payload_type notification)}
+          (let [notification (vary-meta notification assoc :notification/triggered-at-ns (u/start-timer))]
+            (log/debugf "Will be send %s" (if sync? "synchronously" "asynchronously"))
+            (if sync?
+              (send-notification-sync! notification)
+              (send-notification-async! notification))))))))
 
 (defn shutdown!
   "Shutdown all notification workers with wait up to [[timeout-ms]] milliseconds for each workers."

@@ -1,12 +1,9 @@
 import { memo, useCallback, useMemo, useState } from "react";
-import { t } from "ttag";
 
 import {
   useGetCollectionQuery,
-  useListBookmarksQuery,
   useListCollectionsTreeQuery,
   useListDatabasesQuery,
-  useReorderBookmarksMutation,
 } from "metabase/api";
 import { ROOT_COLLECTION } from "metabase/common/collections/constants";
 import CreateCollectionModal from "metabase/common/collections/containers/CreateCollectionModal";
@@ -23,10 +20,9 @@ import {
   getUserCanWriteToCollections,
 } from "metabase/current-user";
 import { PLUGIN_TENANTS } from "metabase/plugins";
-import { connect, useDispatch, useSelector } from "metabase/redux";
+import { connect, useSelector } from "metabase/redux";
 import { logout } from "metabase/redux/auth";
 import type { State } from "metabase/redux/store";
-import { addUndo } from "metabase/redux/undo";
 import type { To } from "metabase/router";
 import * as Urls from "metabase/urls";
 import type { Collection, User } from "metabase-types/api";
@@ -77,10 +73,7 @@ function MainNavbarContainer({
   const [modal, setModal] = useState<NavbarModal>(null);
   const canWriteToCollections = useSelector(getUserCanWriteToCollections);
   const isTenantUser = useSelector(getIsTenantUser);
-  const dispatch = useDispatch();
-
-  const { data: bookmarks = [] } = useListBookmarksQuery();
-  const [reorderBookmarksMutation] = useReorderBookmarksMutation();
+  const canAccessTrash = currentUser?.can_access_trash ?? canWriteToCollections;
 
   const { data: rootCollection } = useGetCollectionQuery({
     id: ROOT_COLLECTION.id,
@@ -89,12 +82,12 @@ function MainNavbarContainer({
   const {
     data: trashCollection,
     isLoading,
-    error,
+    isError: isTrashError,
   } = useGetCollectionQuery(
     {
       id: "trash",
     },
-    { skip: !canWriteToCollections },
+    { skip: !canAccessTrash },
   );
 
   const { data: collections = [] } = useListCollectionsTreeQuery({
@@ -124,7 +117,7 @@ function MainNavbarContainer({
     preparedCollections.push(...displayableCollections);
 
     const tree = buildCollectionTree(preparedCollections, { isTenantUser });
-    if (trashCollection) {
+    if (canAccessTrash && trashCollection && !isTrashError) {
       const trash: CollectionTreeItem = {
         ...trashCollection,
         id: "trash",
@@ -144,34 +137,7 @@ function MainNavbarContainer({
     } else {
       return tree;
     }
-  }, [rootCollection, trashCollection, collections, currentUser, isTenantUser]);
-
-  const reorderBookmarks = useCallback(
-    async ({ newIndex, oldIndex }: { newIndex: number; oldIndex: number }) => {
-      const newBookmarks = [...bookmarks];
-      const movedBookmark = newBookmarks[oldIndex];
-
-      newBookmarks.splice(oldIndex, 1);
-      newBookmarks.splice(newIndex, 0, movedBookmark);
-
-      const orderings = newBookmarks.map(({ type, item_id }) => ({
-        type,
-        item_id,
-      }));
-
-      try {
-        await reorderBookmarksMutation({ orderings }).unwrap();
-      } catch (e) {
-        dispatch(
-          addUndo({
-            variant: "negative",
-            message: t`Something went wrong`,
-          }),
-        );
-      }
-    },
-    [bookmarks, reorderBookmarksMutation, dispatch],
-  );
+  }, [rootCollection, trashCollection, collections, currentUser, isTenantUser, canAccessTrash, isTrashError]);
 
   const onCreateNewCollection = useCallback(() => {
     setModal("MODAL_NEW_COLLECTION");
@@ -179,7 +145,7 @@ function MainNavbarContainer({
 
   const closeModal = useCallback(() => setModal(null), []);
 
-  if (error || databasesError) {
+  if (databasesError) {
     return <NavbarErrorView />;
   }
 
@@ -191,12 +157,10 @@ function MainNavbarContainer({
     <>
       <MainNavbarView
         {...props}
-        bookmarks={bookmarks}
         isOpen={isOpen}
         collections={collectionTree}
         selectedItems={selectedItems}
         hasDataAccess={hasDataAccess}
-        reorderBookmarks={reorderBookmarks}
         handleCreateNewCollection={onCreateNewCollection}
         handleCloseNavbar={closeNavbar}
         handleLogout={logout}

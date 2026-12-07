@@ -22,37 +22,28 @@ import {
 } from "metabase/current-user";
 import { NavbarLibrarySection } from "metabase/nav/containers/MainNavbar/NavbarLibrarySection";
 import {
-  PLUGIN_DATA_APPS,
   PLUGIN_REMOTE_SYNC,
   PLUGIN_TENANTS,
 } from "metabase/plugins";
 import { useSelector } from "metabase/redux";
-import {
-  getCanAccessOnboardingPage,
-  getIsNewInstance,
-} from "metabase/selectors/onboarding";
 import { useSetting, useUserSetting } from "metabase/settings";
 import { ActionIcon, Flex, Icon, Tooltip } from "metabase/ui";
 import * as Urls from "metabase/urls";
 import { isSmallScreen } from "metabase/utils/dom";
-import type { Bookmark, Collection } from "metabase-types/api";
+import type { Collection } from "metabase-types/api";
 
 import { SidebarHeading, SidebarSection } from "../Sidebar";
 import { SidebarCollectionLink, SidebarLink } from "../SidebarItems";
 import {
-  trackAddDataModalOpened,
   trackNewCollectionFromNavInitiated,
 } from "../analytics";
 import type { SelectedItem } from "../types";
 
 import { AddDataModal } from "./AddDataModal";
-import BookmarkList from "./BookmarkList";
 import { BrowseNavSection } from "./BrowseNavSection";
-import { GettingStartedSection } from "./GettingStartedSection";
 
 type Props = {
   isOpen: boolean;
-  bookmarks: Bookmark[];
   hasDataAccess: boolean;
   collections: CollectionTreeItem[];
   selectedItems: SelectedItem[];
@@ -63,22 +54,13 @@ type Props = {
   handleCloseNavbar: () => void;
   handleLogout: () => void;
   handleCreateNewCollection: () => void;
-  reorderBookmarks: ({
-    newIndex,
-    oldIndex,
-  }: {
-    newIndex: number;
-    oldIndex: number;
-  }) => Promise<any>;
 };
 const OTHER_USERS_COLLECTIONS_URL = Urls.otherUsersPersonalCollections();
 
 export function MainNavbarView({
-  bookmarks,
   collections,
   selectedItems,
   hasDataAccess,
-  reorderBookmarks,
   handleCreateNewCollection,
   handleCloseNavbar,
   sharedTenantCollections,
@@ -86,9 +68,6 @@ export function MainNavbarView({
   canCreateSharedCollection,
   showExternalCollectionsSection,
 }: Props) {
-  const [expandBookmarks = true, setExpandBookmarks] = useUserSetting(
-    "expand-bookmarks-in-nav",
-  );
   const [expandCollections = true, setExpandCollections] = useUserSetting(
     "expand-collections-in-nav",
   );
@@ -105,9 +84,7 @@ export function MainNavbarView({
   ] = useDisclosure(false);
 
   const {
-    card: cardItem,
     collection: collectionItem,
-    dashboard: dashboardItem,
     "non-entity": nonEntityItem,
   } = _.indexBy(selectedItems, (item) => item.type);
 
@@ -129,10 +106,9 @@ export function MainNavbarView({
     [isAtHomepageDashboard, onItemSelect],
   );
 
-  const { regularCollections, trashCollection, examplesCollection } =
+  const { regularCollections, trashCollection } =
     useMemo(() => {
       const trashCollection = collections.find(isRootTrashCollection);
-      const examplesCollection = collections.find(isExamplesCollection);
 
       const regularCollections = collections.filter((c) => {
         const isNormalCollection =
@@ -142,7 +118,6 @@ export function MainNavbarView({
 
       const collectionsByCategory = {
         trashCollection,
-        examplesCollection,
       };
 
       return {
@@ -164,10 +139,6 @@ export function MainNavbarView({
       currentUser,
     ]);
 
-  const isNewInstance = useSelector(getIsNewInstance);
-  const canAccessOnboarding = useSelector(getCanAccessOnboardingPage);
-  const shouldDisplayGettingStarted = isNewInstance && canAccessOnboarding;
-
   const showOtherUsersCollections = useShowOtherUsersCollections();
 
   const collectionsHeading = showExternalCollectionsSection
@@ -188,46 +159,6 @@ export function MainNavbarView({
               {t`Home`}
             </SidebarLink>
           </SidebarSection>
-
-          {shouldDisplayGettingStarted && (
-            <SidebarSection>
-              <ErrorBoundary>
-                <GettingStartedSection
-                  nonEntityItem={nonEntityItem}
-                  onAddDataModalOpen={() => {
-                    trackAddDataModalOpened("getting-started");
-                    openAddDataModal();
-                  }}
-                >
-                  {examplesCollection && (
-                    <Tree
-                      data={[examplesCollection]}
-                      selectedId={collectionItem?.id}
-                      onSelect={onItemSelect}
-                      TreeNode={SidebarCollectionLink}
-                      role="tree"
-                      aria-label="examples-collection-tree"
-                    />
-                  )}
-                </GettingStartedSection>
-              </ErrorBoundary>
-            </SidebarSection>
-          )}
-
-          {bookmarks.length > 0 && (
-            <SidebarSection>
-              <ErrorBoundary>
-                <BookmarkList
-                  bookmarks={bookmarks}
-                  selectedItem={cardItem ?? dashboardItem ?? collectionItem}
-                  onSelect={onItemSelect}
-                  reorderBookmarks={reorderBookmarks}
-                  onToggle={setExpandBookmarks}
-                  initialState={expandBookmarks ? "expanded" : "collapsed"}
-                />
-              </ErrorBoundary>
-            </SidebarSection>
-          )}
 
           {/* Tenant users don't see the section about "External collections" */}
           {showExternalCollectionsSection && (
@@ -300,10 +231,6 @@ export function MainNavbarView({
               </CollapseSection>
             </ErrorBoundary>
           </SidebarSection>
-
-          {PLUGIN_DATA_APPS.isEnabled && (
-            <PLUGIN_DATA_APPS.MainNavbarSection onItemSelect={onItemSelect} />
-          )}
 
           <SidebarSection>
             <ErrorBoundary>

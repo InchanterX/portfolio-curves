@@ -47,6 +47,14 @@
   [{:keys [user-id is-superuser?]}]
   (and (nil? user-id) (not is-superuser?)))
 
+(defn trash-access-allowed?
+  "Whether the user can browse the Trash container; item permissions still apply."
+  [{:keys [user-id is-superuser?]}]
+  (let [group-name (permissions.settings/curves-trash-access-group)]
+    (boolean (or (nil? group-name)
+                 is-superuser?
+                 (and user-id (permissions.db/user-in-named-group? user-id group-name))))))
+
 (defn- root-objects
   "The `metabase.permissions.db/root-objects` of the root Collection of `root-namespace`."
   [root-namespace]

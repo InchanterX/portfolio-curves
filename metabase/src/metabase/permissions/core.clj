@@ -46,6 +46,7 @@
   collection-permission-at-least?
   collection-permissions-for-user
   some-collection-permission-for-user
+  trash-access-allowed?
   visible-collections-filter-clause]
  [metabase.permissions.db
   group-tenant-flags

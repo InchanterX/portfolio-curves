@@ -2,8 +2,8 @@ import cx from "classnames";
 import type { JSX, MouseEvent } from "react";
 
 import { Link } from "metabase/common/components/Link";
-import { LogoIcon } from "metabase/common/components/LogoIcon";
 import { useIsAtHomepageDashboard } from "metabase/common/hooks/use-is-at-homepage-dashboard";
+import { Text } from "metabase/ui";
 
 import S from "./AppBar.module.css";
 
@@ -48,7 +48,7 @@ export function AppBarLogo({
       disabled={!isNavBarEnabled}
       data-testid="main-logo-link"
     >
-      <LogoIcon height={32} />
+      <Text fw="bold" c="core-brand" size="lg">Portfolio Curves</Text>
     </Link>
   );
 }

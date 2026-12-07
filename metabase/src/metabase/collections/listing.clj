@@ -131,7 +131,9 @@
                                                           (assoc (visible-items-options archived? options)
                                                                  :permission-level permission-level)))]
     (if archived?
-      [:or
-       [:and [:= collection-id-field nil] (clause :read)]
-       [:and [:not= collection-id-field nil] (clause :write)]]
+      (if (perms/trash-access-allowed? (api/current-user-info))
+        [:or
+         [:and [:= collection-id-field nil] (clause :read)]
+         [:and [:not= collection-id-field nil] (clause :write)]]
+        [:= 1 0])
       (clause :read))))

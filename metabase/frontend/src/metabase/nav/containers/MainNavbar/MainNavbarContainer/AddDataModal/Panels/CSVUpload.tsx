@@ -19,7 +19,8 @@ import {
   type OmniPickerItem,
 } from "metabase/common/components/Pickers";
 import { UploadInput } from "metabase/common/components/upload";
-import { useDispatch } from "metabase/redux";
+import { getUserPersonalCollectionId } from "metabase/current-user";
+import { useDispatch, useSelector } from "metabase/redux";
 import { UploadMode } from "metabase/redux/store/upload";
 import {
   MAX_UPLOAD_SIZE,
@@ -39,13 +40,17 @@ type UploadState = {
   error: string | null;
 };
 
+const MAX_EXCEL_UPLOAD_SIZE = 5 * 1024 * 1024;
+
 export const CSVUpload = ({
   onCloseAddDataModal,
 }: {
   onCloseAddDataModal: () => void;
 }) => {
   const dispatch = useDispatch();
-  const initialCollectionId = useGetDefaultCollectionId() ?? "root";
+  const personalCollectionId = useSelector(getUserPersonalCollectionId);
+  const defaultCollectionId = useGetDefaultCollectionId();
+  const initialCollectionId = personalCollectionId ?? defaultCollectionId ?? "root";
 
   const [uploadState, setUploadState] = useState<UploadState>({
     file: null,
@@ -120,7 +125,12 @@ export const CSVUpload = ({
   const onDrop = useCallback(
     (acceptedFiles: File[], fileRejections: FileRejection[]) => {
       if (acceptedFiles.length === 1) {
-        setUploadState({ file: acceptedFiles[0], error: null });
+        const file = acceptedFiles[0];
+        if (/\.xlsx$/i.test(file.name) && file.size > MAX_EXCEL_UPLOAD_SIZE) {
+          setUploadState({ file: null, error: t`Excel files must be at most 5 MB.` });
+        } else {
+          setUploadState({ file, error: null });
+        }
       }
 
       handleFileRejections(fileRejections);
@@ -135,7 +145,11 @@ export const CSVUpload = ({
       maxSize: MAX_UPLOAD_SIZE,
       noClick: true,
       noDragEventsBubbling: true,
-      accept: { "text/csv": [".csv"], "text/tab-separated-values": [".tsv"] },
+      accept: {
+        "text/csv": [".csv"],
+        "text/tab-separated-values": [".tsv"],
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+      },
     }),
     [onDrop],
   );
@@ -157,7 +171,8 @@ export const CSVUpload = ({
         return;
       }
 
-      if (file.size > MAX_UPLOAD_SIZE) {
+      const isExcel = /\.xlsx$/i.test(file.name);
+      if (file.size > (isExcel ? MAX_EXCEL_UPLOAD_SIZE : MAX_UPLOAD_SIZE)) {
         setUploadState({ file: null, error: t`Sorry, this file is too large` });
         return;
       }
@@ -229,7 +244,7 @@ export const CSVUpload = ({
               {!uploadState.file && (
                 <Text c="text-secondary">
                   {c("{0} is the allowed size of a file in MB")
-                    .t`.csv or .tsv files, ${MAX_UPLOAD_STRING} MB max`}
+                    .t`.csv or .tsv files, ${MAX_UPLOAD_STRING} MB max; .xlsx files, 5 MB max`}
                 </Text>
               )}
             </div>
@@ -279,6 +294,7 @@ export const CSVUpload = ({
 
         <UploadInput
           id="add-data-modal-upload-csv-input"
+          accept=".csv,.tsv,.xlsx"
           ref={uploadInputRef}
           onChange={handleFileInput}
         />

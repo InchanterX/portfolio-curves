@@ -72,3 +72,12 @@
   :default            false
   :feature            :tenants
   :can-read-from-env? false)
+
+(defsetting curves-trash-access-group
+  (deferred-tru "Group allowed to browse the Trash. Administrators always have access.")
+  :type       :string
+  :encryption :no
+  :visibility :admin
+  :export?    false
+  :audit      :getter
+  :default    nil)
