@@ -1,0 +1,568 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: frontend/src/metabase/dashboard/components/DashboardHeader/DashboardHeaderButtonRow/DashboardSharingMenu/DashboardShareModal.tsx
+msgid "Access updated. Send the recipient the dashboard link."
+msgstr "Доступ обновлён. Отправьте получателю ссылку на дашборд."
+
+#: frontend/src/metabase/dashboard/components/DashboardHeader/DashboardHeaderButtonRow/DashboardSharingMenu/DashboardShareModal.tsx
+msgid "Could not grant access. Check the recipient's account email."
+msgstr "Не удалось выдать доступ. Проверьте адрес электронной почты получателя."
+
+#: frontend/src/metabase/dashboard/components/DashboardHeader/DashboardHeaderButtonRow/DashboardSharingMenu/DashboardShareModal.tsx
+msgid "Direct access revoked."
+msgstr "Прямой доступ отозван."
+
+#: frontend/src/metabase/dashboard/components/DashboardHeader/DashboardHeaderButtonRow/DashboardSharingMenu/DashboardShareModal.tsx
+msgid "Could not revoke access."
+msgstr "Не удалось отозвать доступ."
+
+#: frontend/src/metabase/dashboard/components/DashboardHeader/DashboardHeaderButtonRow/DashboardSharingMenu/DashboardShareModal.tsx
+msgid "Manage dashboard access"
+msgstr "Управление доступом к дашборду"
+
+#: frontend/src/metabase/dashboard/components/DashboardHeader/DashboardHeaderButtonRow/DashboardSharingMenu/DashboardShareModal.tsx
+msgid "Recipients can view this dashboard and save a copy in their own collection. Question and data permissions still apply."
+msgstr "Получатели смогут просмотреть дашборд и сохранить копию в своей коллекции. Права на вопросы и данные по-прежнему действуют."
+
+#: frontend/src/metabase/dashboard/components/DashboardHeader/DashboardHeaderButtonRow/DashboardSharingMenu/DashboardShareModal.tsx
+msgid "Recipient's account email"
+msgstr "Электронная почта получателя"
+
+#: frontend/src/metabase/dashboard/components/DashboardHeader/DashboardHeaderButtonRow/DashboardSharingMenu/DashboardShareModal.tsx
+msgid "Grant access"
+msgstr "Выдать доступ"
+
+#: frontend/src/metabase/dashboard/components/DashboardHeader/DashboardHeaderButtonRow/DashboardSharingMenu/DashboardShareModal.tsx
+msgid "Loading recipients…"
+msgstr "Загружаем список получателей…"
+
+#: frontend/src/metabase/dashboard/components/DashboardHeader/DashboardHeaderButtonRow/DashboardSharingMenu/DashboardShareModal.tsx
+msgid "Could not load recipients."
+msgstr "Не удалось загрузить список получателей."
+
+#: frontend/src/metabase/dashboard/components/DashboardHeader/DashboardHeaderButtonRow/DashboardSharingMenu/DashboardShareModal.tsx
+#, javascript-format
+msgid "Revoke access for {0}"
+msgstr "Отозвать доступ для {0}"
+
+#: frontend/src/metabase/dashboard/components/DashboardHeader/DashboardHeaderButtonRow/DashboardSharingMenu/DashboardShareModal.tsx
+msgid "Revoke"
+msgstr "Отозвать"
+
+#: frontend/src/metabase/dashboard/components/DashboardHeader/DashboardHeaderButtonRow/DashboardSharingMenu/DashboardSharingMenu.tsx
+msgid "Manage access"
+msgstr "Управление доступом"
+
+#: frontend/src/metabase/nav/components/AppSwitcher/AppSwitcher.tsx
+msgid "Could not change language"
+msgstr "Не удалось изменить язык"
+
+#: frontend/src/metabase/nav/containers/MainNavbar/MainNavbarContainer/AddDataModal/AddDataModal.tsx
+msgid "Portfolios and scenarios"
+msgstr "Портфели и сценарии"
+
+#: frontend/src/metabase/nav/containers/MainNavbar/MainNavbarContainer/AddDataModal/Panels/CSVUpload.tsx src/metabase/upload/api.clj
+msgid "Excel files must be at most 5 MB."
+msgstr "Размер файла Excel не должен превышать 5 МБ."
+
+#: frontend/src/metabase/nav/containers/MainNavbar/MainNavbarContainer/AddDataModal/Panels/CSVUpload.tsx
+#, javascript-format
+msgctxt "{0} is the allowed size of a file in MB"
+msgid ".csv or .tsv files, {0} MB max; .xlsx files, 5 MB max"
+msgstr "Файлы .csv или .tsv до {0} МБ, файлы .xlsx до 5 МБ"
+
+#: src/metabase/upload/api.clj
+msgid "The Excel workbook is too large."
+msgstr "Книга Excel слишком большая."
+
+#: src/metabase/upload/api.clj
+msgid "Excel cells must contain values, not formulas or errors."
+msgstr "Ячейки Excel должны содержать значения без формул и ошибок."
+
+#: src/metabase/upload/api.clj
+msgid "Every row must fit the header columns."
+msgstr "В каждой строке должно быть не больше столбцов, чем в заголовке."
+
+#: src/metabase/upload/api.clj
+msgid "Excel files must have a header and data within the 100,000-cell limit."
+msgstr "Файл Excel должен содержать заголовок и данные. Максимум — 100 000 ячеек."
+
+#: src/metabase/upload/api.clj
+msgid "Excel column names must be non-empty and unique."
+msgstr "Названия столбцов Excel должны быть непустыми и уникальными."
+
+#: src/metabase/upload/api.clj
+msgid "The Excel worksheet does not contain data."
+msgstr "На листе Excel нет данных."
+
+#: src/metabase/upload/api.clj
+msgid "The Excel worksheet contains too much text."
+msgstr "На листе Excel слишком много текста."
+
+#: src/metabase/upload/api.clj
+msgid "Upload an XLSX workbook with exactly one worksheet."
+msgstr "Загрузите файл XLSX с одним листом."
+
+#: src/metabase/upload/api.clj
+msgid "The converted Excel file is too large."
+msgstr "После преобразования файл Excel оказался слишком большим."
+
+#: src/metabase/upload/api.clj
+msgid "The Excel workbook could not be read."
+msgstr "Не удалось прочитать книгу Excel."
+
+#: src/metabase/permissions/settings.clj
+msgid "Group allowed to browse the Trash. Administrators always have access."
+msgstr "Группа с доступом к корзине. У администраторов доступ есть всегда."
+
+#: src/metabase/notification/send.clj
+msgid "User notifications are disabled."
+msgstr "Пользовательские уведомления отключены."
+
+#: metabase_enterprise/data_apps/api.clj
+msgid "A data app with this slug already exists."
+msgstr "Приложение с таким адресным именем уже существует."
+
+#: metabase/server/settings.clj
+msgid ""
+"A second address for this Metabase, such as https://example-isolated.com, "
+"that the browser keeps apart from the session: it never sends the session "
+"cookie there. Metabase serves data apps from it, so a data app reaches "
+"Metabase only through the page that shows it."
+msgstr "Второй адрес Metabase, например https://example-isolated.com. Браузер не отправляет на него cookie сеанса. Metabase обслуживает приложения с этого адреса, и они могут обращаться к Metabase только через страницу, на которой открыты."
+
+#: metabase_enterprise/data_apps/group_access.clj
+msgid "Admins cannot be assigned to data apps."
+msgstr "Администраторов нельзя назначать в приложения данных."
+
+#: frontend/src/metabase/admin/ai/AISettingsPage.tsx
+msgid "Agent API (deprecated)"
+msgstr "API агентов (устарел)"
+
+#: metabase_enterprise/workspaces/table_remapping.clj
+msgid "Another table''s workspace copy already uses the name {0}."
+msgstr "Копия другой таблицы в рабочей области уже использует имя {0}."
+
+#: metabase/driver/bigquery_cloud_sdk/common.clj
+msgid ""
+"Application Default Credentials were not found on the Metabase server. "
+"Upload a service account key or a credential configuration file, or make "
+"credentials available to the server, for example through the "
+"GOOGLE_APPLICATION_CREDENTIALS environment variable."
+msgstr "На сервере Metabase не найдены учётные данные приложения по умолчанию. Загрузите ключ сервисного аккаунта или файл конфигурации либо предоставьте серверу учётные данные, например через переменную GOOGLE_APPLICATION_CREDENTIALS."
+
+#: metabase/notification/payload/core.clj
+msgid "Archived"
+msgstr "В архиве"
+
+#: enterprise/frontend/src/metabase-enterprise/data-apps/host/components/DataAppView/DataAppView.tsx
+msgid "Ask an administrator for help."
+msgstr "Обратитесь за помощью к администратору."
+
+#: metabase/revisions/models/revision/diff.clj
+msgid "Card test"
+msgstr "Проверка карточки"
+
+#: frontend/src/metabase/embedding/embedding-iframe-sdk-setup/components/Common/SetupSsoAlert.tsx
+#, javascript-format
+msgid "Configure {0} to embed a data app."
+msgstr "Настройте {0}, чтобы встроить приложение данных."
+
+#: frontend/src/metabase/collections/components/CollectionInfoSidebar/CollectionContentsSection.tsx
+#: frontend/src/metabase/dashboard/components/DashboardInfoSidebar/DashboardContentsSection.tsx
+msgid "Contents"
+msgstr "Содержание"
+
+#: enterprise/frontend/src/metabase-enterprise/data-apps/embedding/EmbedDataAppPicker.tsx
+msgid "Could not load the list of data apps."
+msgstr "Не удалось загрузить список приложений данных."
+
+#: metabase/driver/bigquery_cloud_sdk/common.clj
+msgid "Could not read the credential configuration file: {0}"
+msgstr "Не удалось прочитать файл конфигурации учётных данных: {0}"
+
+#: metabase/api_scope/workspace_manager.clj
+msgid ""
+"Create, list, rename and delete workspaces, and download their config files, "
+"which contain database credentials. No access to the rest of Metabase."
+msgstr "Создание, просмотр, переименование и удаление рабочих областей, а также скачивание их конфигураций с учётными данными баз. Доступа к другим разделам Metabase нет."
+
+#: metabase/driver/bigquery_cloud_sdk/common.clj
+msgid ""
+"Credential configuration files with an executable credential source are not "
+"supported."
+msgstr "Файлы конфигурации, получающие учётные данные с помощью исполняемой команды, не поддерживаются."
+
+#: enterprise/frontend/src/embedding/data-picker/constants.ts
+msgid "Curated tables and metrics."
+msgstr "Отобранные таблицы и метрики."
+
+#: enterprise/frontend/src/metabase-enterprise/data-apps/runtime/loader.ts
+#, javascript-format
+msgid ""
+"Data app \"{0}\" was not found or is disabled. Check the app slug in the "
+"path."
+msgstr "Приложение «{0}» не найдено или отключено. Проверьте его адресное имя в пути."
+
+#: frontend/src/metabase/embedding/embedding-iframe-sdk-setup/components/SdkIframeDataAppEmbedPreview.tsx
+msgid "Data app preview"
+msgstr "Предпросмотр приложения данных"
+
+#: enterprise/frontend/src/metabase-enterprise/data-apps/host/components/DataAppView/DataAppView.tsx
+msgid "Data apps are unavailable"
+msgstr "Приложения данных недоступны"
+
+#: enterprise/frontend/src/metabase-enterprise/data-apps/host/components/DataAppView/DataAppView.tsx
+msgid ""
+"Data apps don’t open at this address. Use the button below to open this one."
+msgstr "По этому адресу приложения данных не открываются. Откройте приложение кнопкой ниже."
+
+#: metabase_enterprise/workspaces/transform_hooks.clj
+msgid ""
+"Database {0} has no workspace schema (`database-workspace-schema`), and this "
+"instance is a workspace, so its transforms have no safe target."
+msgstr "У базы {0} нет схемы рабочей области (`database-workspace-schema`). Поэтому для трансформаций в этой рабочей области нет безопасного места записи."
+
+#: frontend/src/metabase/common/components/ErrorPages/BugReportModal.tsx
+msgctxt "This is a verb, not a noun"
+msgid "Download report"
+msgstr "Скачать отчёт"
+
+#: frontend/src/metabase/viz-core/lib/settings/column.ts
+msgid "Duration precision"
+msgstr "Точность длительности"
+
+#: frontend/src/metabase/viz-core/lib/settings/column.ts
+msgid "Duration style"
+msgstr "Формат длительности"
+
+#: frontend/src/metabase/embedding/embedding-iframe-sdk-setup/constants.ts
+msgid "Embed an existing data app"
+msgstr "Встроить существующее приложение данных"
+
+#: frontend/src/metabase/common/components/EntityIdFooter/EntityIdFooter.tsx
+msgid "Entity ID info"
+msgstr "Сведения об идентификаторе объекта"
+
+#: metabase_enterprise/data_testing/expectations/equals.clj
+msgid ""
+"Expectation {0} compares column {1}, a name the comparison uses for a column "
+"of its own. Rename the column in the query under test."
+msgstr "Проверка {0} сравнивает столбец {1}. Это имя уже используется при сравнении. Переименуйте столбец в проверяемом запросе."
+
+#: metabase_enterprise/data_testing/expectations/equals.clj
+msgid ""
+"Expectation {0} compares output column {1} more than once, as {2}. Compare "
+"each column once."
+msgstr "Проверка {0} сравнивает выходной столбец {1} несколько раз под именем {2}. Сравнивайте каждый столбец один раз."
+
+#: enterprise/frontend/src/metabase-enterprise/data-apps/data-studio/pages/DataAppOverviewPage/DataAppAboutSidebar/DataAppAboutSidebar.tsx
+msgid "External hosts"
+msgstr "Внешние хосты"
+
+#: enterprise/frontend/src/metabase-enterprise/data-apps/runtime/loader.ts
+#, javascript-format
+msgid "Failed to fetch data app bundle: HTTP {0}"
+msgstr "Не удалось загрузить пакет приложения данных: HTTP {0}"
+
+#: frontend/src/metabase/common/components/ErrorPages/ErrorPages.tsx
+msgid "Go back"
+msgstr "Назад"
+
+#: metabase/notification/payload/core.clj
+msgid "Goal not met"
+msgstr "Цель не достигнута"
+
+#: enterprise/frontend/src/metabase-enterprise/data-apps/data-studio/pages/DataAppPermissionsPage/DataAppGroupList/DataAppGroupList.tsx
+msgid "Internal group"
+msgstr "Внутренняя группа"
+
+#: frontend/src/metabase/dashboard/components/DashboardInfoSidebar/DashboardDetails.tsx
+#: frontend/src/metabase/query_builder/components/view/sidebars/QuestionInfoSidebar/QuestionDetails.tsx
+msgid "Last edited"
+msgstr "Последнее изменение"
+
+#: enterprise/frontend/src/metabase-enterprise/data-apps/host/components/DataAppView/DataAppView.tsx
+msgid ""
+"MB_ISOLATED_ORIGIN is set to a value that can’t be used, so data apps are "
+"turned off. The server log says why."
+msgstr "Значение MB_ISOLATED_ORIGIN некорректно, поэтому приложения данных отключены. Причина указана в журнале сервера."
+
+#: frontend/src/metabase/viz-core/lib/settings/column.ts
+msgid "Microseconds"
+msgstr "Микросекунды"
+
+#: frontend/src/metabase/viz-core/lib/settings/column.ts
+msgid "Milliseconds"
+msgstr "Миллисекунды"
+
+#: enterprise/frontend/src/metabase-enterprise/data-apps/runtime/components/DataAppIframeApp/DataAppIframeApp.tsx
+msgid "Missing data-app slug in URL"
+msgstr "В URL отсутствует адресное имя приложения данных"
+
+#: frontend/src/metabase/viz-core/lib/settings/column.ts
+msgid "Nanoseconds"
+msgstr "Наносекунды"
+
+#: frontend/src/metabase/notifications/modals/CreateOrEditQuestionAlertModal/CreateOrEditQuestionAlertModal.tsx
+#, javascript-format
+msgid "No alert to send ({0})"
+msgstr "Нет оповещения для отправки ({0})"
+
+#: frontend/src/metabase/notifications/modals/CreateOrEditQuestionAlertModal/CreateOrEditQuestionAlertModal.tsx
+msgid "No alert to send."
+msgstr "Нет оповещения для отправки."
+
+#: enterprise/frontend/src/metabase-enterprise/data-apps/data-studio/pages/DataAppOverviewPage/DataAppAboutSidebar/DataAppAboutSidebar.tsx
+msgid "No external hosts"
+msgstr "Нет внешних хостов"
+
+#: enterprise/frontend/src/metabase-enterprise/data-apps/host/components/DataAppView/DataAppView.tsx
+msgid "Open data app"
+msgstr "Открыть приложение данных"
+
+#: enterprise/frontend/src/metabase-enterprise/data-apps/host/components/DataAppView/DataAppView.tsx
+msgid "Open this data app at the main address"
+msgstr "Открыть приложение данных по основному адресу"
+
+#: enterprise/frontend/src/metabase-enterprise/data-apps/data-studio/pages/DataAppPermissionsPage/DataAppPermissionsPage.tsx
+msgid "Overview page"
+msgstr "Страница обзора"
+
+#: metabase/permissions/data_permissions.clj
+msgid "Permission type {0} needs a database."
+msgstr "Для типа разрешения {0} требуется база данных."
+
+#: frontend/src/metabase/common/components/ErrorPages/ErrorPages.tsx
+msgid "Reload"
+msgstr "Перезагрузить"
+
+#: metabase_enterprise/workspaces/settings.clj
+msgid ""
+"Removed: replaced by `workspaces-enabled` and each database''s `database-"
+"workspace-schema`. A value stored here, or set by `MB_INSTANCE_WORKSPACE`, "
+"is translated into those settings at startup."
+msgstr "Удалено. Заменено параметром `workspaces-enabled` и настройкой `database-workspace-schema` каждой базы. Сохранённое здесь или заданное через `MB_INSTANCE_WORKSPACE` значение переносится в эти настройки при запуске."
+
+#: enterprise/frontend/src/metabase-enterprise/data-apps/embedding/EmbedDataAppPicker.tsx
+msgid "Select a data app"
+msgstr "Выберите приложение данных"
+
+#: enterprise/frontend/src/metabase-enterprise/data-apps/embedding/EmbedDataAppPicker.tsx
+msgid "Select a data app to embed"
+msgstr "Выберите приложение данных для встраивания"
+
+#: metabase/settings/models/setting.clj
+msgid "Setting {0} must be a string."
+msgstr "Значение настройки {0} должно быть строкой."
+
+#: frontend/src/metabase/collections/components/CollectionInfoSidebar/CollectionContentsSection.tsx
+#, javascript-format
+msgctxt "{0} is a plural item type, for example Questions"
+msgid "Show only {0}"
+msgstr "Показывать только {0}"
+
+#: frontend/src/metabase/notifications/modals/CreateOrEditQuestionAlertModal/CreateOrEditQuestionAlertModal.tsx
+msgid "Test alert sent."
+msgstr "Тестовое оповещение отправлено."
+
+#: metabase/agent_api/validation.clj
+msgid ""
+"The Agent API is deprecated and off by default. An admin can turn it on in "
+"Admin > AI > MCP."
+msgstr "API агентов устарел и по умолчанию отключён. Администратор может включить его в разделе «Администрирование → ИИ → MCP»."
+
+#: frontend/src/metabase/admin/ai/AISettingsPage.tsx
+#, javascript-format
+msgid ""
+"The Agent API is deprecated and will be removed in Metabase 67. Use the MCP "
+"server for your agents instead. Until then the Agent API is opt-in: turn it "
+"on to keep using it. {0}"
+msgstr "API агентов устарел и будет удалён в Metabase 67. Используйте сервер MCP для агентов. Пока API можно включить вручную. {0}"
+
+#: metabase/driver/bigquery_cloud_sdk/common.clj
+msgid "The credential configuration file is not valid JSON."
+msgstr "Файл конфигурации учётных данных содержит некорректный JSON."
+
+#: metabase_enterprise/data_testing/expectations/equals.clj
+msgid ""
+"The query of expectation {0} returns column {1}, which the output of the "
+"query under test does not have. It has: {2}. If the query computes this "
+"column, name it with AS."
+msgstr "Запрос проверки {0} возвращает столбец {1}, которого нет в результате проверяемого запроса. В результате есть: {2}. Если запрос вычисляет этот столбец, задайте ему имя с помощью AS."
+
+#: metabase_enterprise/workspaces/settings.clj
+msgid ""
+"The schema this database''s transforms write to when `workspaces-enabled` is "
+"on. On engines without schemas (MySQL), a database name. While "
+"`MB_WORKSPACES_ENABLED` is set, this setting changes only through "
+"`config.yml` or a restart with new configuration: `PUT /api/database/:id` "
+"and `POST /api/ee/workspace-instance/current` refuse to change it."
+msgstr "Схема, куда трансформации базы записывают данные при включённом `workspaces-enabled`. В СУБД без схем, например MySQL, указывается имя базы. Пока задана переменная `MB_WORKSPACES_ENABLED`, параметр меняется только через `config.yml` или при перезапуске с новой конфигурацией. Запросы `PUT /api/database/:id` и `POST /api/ee/workspace-instance/current` отклонят изменение."
+
+#: enterprise/frontend/src/metabase-enterprise/data-apps/data-studio/pages/DataAppPermissionsPage/DataAppPermissionsPage.tsx
+#, javascript-format
+msgid ""
+"This app can connect to external hosts, listed on its {0}. Permissions don't "
+"apply to data from those hosts: anyone who can open the app can see it."
+msgstr "Это приложение может подключаться к внешним хостам, перечисленным здесь: {0}. Права Metabase на эти данные не распространяются. Их сможет увидеть любой пользователь, которому доступно приложение."
+
+#: frontend/src/metabase/collections/components/CollectionInfoSidebar/CollectionInfoSidebar.tsx
+msgid "This collection"
+msgstr "Эта коллекция"
+
+#: frontend/src/metabase/collections/components/CollectionInfoSidebar/CollectionContentsSection.tsx
+msgid "This collection is empty."
+msgstr "В этой коллекции пока ничего нет."
+
+#: frontend/src/metabase/dashboard/components/DashboardInfoSidebar/DashboardContentsSection.tsx
+msgid "This dashboard doesn't have any questions, models, or metrics."
+msgstr "На этом дашборде нет вопросов, моделей или метрик."
+
+#: metabase_enterprise/workspaces/settings.clj
+msgid "This instance manages workspaces, so it can''t run in workspace mode."
+msgstr "Этот экземпляр управляет рабочими областями, поэтому не может работать в режиме рабочей области."
+
+#: frontend/src/metabase/query_builder/components/view/sidebars/QuestionInfoSidebar/QuestionInfoSidebar.tsx
+msgid "This metric"
+msgstr "Эта метрика"
+
+#: frontend/src/metabase/query_builder/components/view/sidebars/QuestionInfoSidebar/QuestionInfoSidebar.tsx
+msgid "This model"
+msgstr "Эта модель"
+
+#: frontend/src/metabase/common/components/ErrorPages/ErrorPages.tsx
+msgid "This page could not be opened. Reload to get the latest version."
+msgstr "Не удалось открыть страницу. Перезагрузите её, чтобы получить актуальную версию."
+
+#: frontend/src/metabase/common/components/ErrorPages/ErrorPages.tsx
+msgid ""
+"This page could not be opened. Your unsaved changes are still here. Save "
+"them, then reload to get the latest version."
+msgstr "Не удалось открыть страницу. Несохранённые изменения ещё доступны. Сохраните их и перезагрузите страницу."
+
+#: frontend/src/metabase/query_builder/components/view/sidebars/QuestionInfoSidebar/QuestionInfoSidebar.tsx
+msgid "This question"
+msgstr "Этот вопрос"
+
+#: enterprise/frontend/src/embedding/data-picker/constants.ts
+msgid "Trustworthy definitions to start from."
+msgstr "Проверенные определения для начала работы."
+
+#: frontend/src/metabase/viz-core/lib/settings/column.ts
+msgid "Unit of duration"
+msgstr "Единица длительности"
+
+#: metabase_enterprise/remote_sync/settings.clj
+msgid ""
+"Use an HTTP or HTTPS repository URL, such as https://github.com/your-org/"
+"your-repo.git."
+msgstr "Укажите URL репозитория по HTTP или HTTPS, например https://github.com/your-org/your-repo.git."
+
+#: frontend/src/metabase/viz-core/lib/settings/column.ts
+msgid "Weeks"
+msgstr "Недели"
+
+#: metabase/agent_api/settings.clj
+msgid ""
+"Whether the deprecated Agent API stays available. The Agent API is "
+"deprecated and will be removed in Metabase 67; use the MCP server for agents "
+"instead. Off by default; an admin turns it on to keep using the Agent API "
+"until it is removed."
+msgstr "Определяет, доступен ли устаревший API агентов. Он будет удалён в Metabase 67. Используйте сервер MCP для агентов. По умолчанию API отключён, но администратор может включить его до удаления."
+
+#: metabase_enterprise/workspaces/settings.clj
+msgid ""
+"Whether this instance is a workspace. A transform on a database that has a "
+"`database-workspace-schema` writes to that schema instead of to its "
+"production table, and later reads of the production table read the workspace "
+"copy. A transform on a database that has no `database-workspace-schema` is "
+"refused. Not the per-database switch that a parent uses to offer workspaces "
+"(`database-enable-workspaces`). Turning this setting off through the "
+"settings API, `config.yml`, or `DELETE /api/ee/workspace-instance/current` "
+"deletes every table remapping (the record that sends reads to the workspace "
+"copy). Unsetting `MB_WORKSPACES_ENABLED` does not. While "
+"`MB_WORKSPACES_ENABLED` is set, a write of the other value is refused, a "
+"`config.yml` that sets the other value stops Metabase from starting, and "
+"`PUT /api/database/:id` and `POST /api/ee/workspace-instance/current` refuse "
+"to change a database''s `database-workspace-schema`."
+msgstr "Определяет, является ли экземпляр рабочей областью. Трансформация базы с `database-workspace-schema` записывает данные в эту схему. При последующем чтении рабочей таблицы используется её копия. Трансформации базы без `database-workspace-schema` отклоняются. Доступность рабочих областей на родительском экземпляре задаётся отдельно через `database-enable-workspaces`. Отключение режима через API настроек, `config.yml` или `DELETE /api/ee/workspace-instance/current` удаляет все перенаправления чтения на копии таблиц. Удаление переменной `MB_WORKSPACES_ENABLED` сохраняет их. Пока переменная задана, запись противоположного значения отклоняется. Если такое значение задано в `config.yml`, Metabase не запустится. Запросы `PUT /api/database/:id` и `POST /api/ee/workspace-instance/current` также отклоняют изменение `database-workspace-schema`."
+
+#: enterprise/frontend/src/metabase-enterprise/data-apps/runtime/loader.ts
+msgid "You don't have access to this data app."
+msgstr "У вас нет доступа к этому приложению данных."
+
+#: metabase_enterprise/workspaces/core.clj
+msgid ""
+"database-workspace-schema can''t be changed at runtime while the "
+"MB_WORKSPACES_ENABLED env var is set. Change it in config.yml, or restart "
+"with new configuration."
+msgstr "Параметр database-workspace-schema нельзя изменить во время работы, пока задана переменная MB_WORKSPACES_ENABLED. Измените его в config.yml или перезапустите приложение с новой конфигурацией."
+
+#: metabase/warehouse_schema_rest/api/table.clj
+msgid "value must be a valid entity type."
+msgstr "Укажите допустимый тип объекта."
+
+#: metabase_enterprise/workspaces/api/workspace_manager.clj
+msgid "value must be at most 254 UTF-16 code units; an emoji counts as two."
+msgstr "Значение должно содержать не более 254 единиц UTF-16. Эмодзи занимает две единицы."
+
+#: metabase_enterprise/workspaces/settings.clj
+msgid ""
+"workspaces-enabled is set to {0} by the MB_WORKSPACES_ENABLED env var and "
+"can''t be changed at runtime."
+msgstr "Параметр workspaces-enabled задан переменной MB_WORKSPACES_ENABLED и равен {0}. Его нельзя изменить во время работы."
+
+#: frontend/src/metabase/common/components/ErrorPages/ErrorPages.tsx
+#, javascript-format
+msgid "{0} was updated"
+msgstr "Обновлено: {0}"
+
+#: metabase/formatter/duration.clj
+msgid "{0}d"
+msgstr "{0} д"
+
+#: frontend/src/metabase/utils/formatting/duration.ts
+#, javascript-format
+msgctxt "Abbreviation for days. {0} is a number"
+msgid "{0}d"
+msgstr "{0} д"
+
+#: metabase/formatter/duration.clj
+msgid "{0}h"
+msgstr "{0} ч"
+
+#: frontend/src/metabase/utils/formatting/duration.ts
+#, javascript-format
+msgctxt "Abbreviation for hours. {0} is a number"
+msgid "{0}h"
+msgstr "{0} ч"
+
+#: metabase/formatter/duration.clj
+msgid "{0}m"
+msgstr "{0} мин"
+
+#: frontend/src/metabase/utils/formatting/duration.ts
+#, javascript-format
+msgctxt "Abbreviation for minutes. {0} is a number"
+msgid "{0}m"
+msgstr "{0} мин"
+
+#: frontend/src/metabase/utils/formatting/duration.ts
+#, javascript-format
+msgctxt "Abbreviation for milliseconds. {0} is a number"
+msgid "{0}ms"
+msgstr "{0} мс"
+
+#: frontend/src/metabase/utils/formatting/duration.ts
+#, javascript-format
+msgctxt "Abbreviation for seconds. {0} is a number"
+msgid "{0}s"
+msgstr "{0} с"
+
+#: src/metabase/notification/settings.clj
+msgid "Whether user-created question alerts and dashboard subscriptions are enabled."
+msgstr "Разрешено ли пользователям создавать оповещения по вопросам и подписки на дашборды."

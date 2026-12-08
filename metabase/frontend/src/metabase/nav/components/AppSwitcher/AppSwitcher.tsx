@@ -1,6 +1,9 @@
 import { useMemo } from "react";
 import { t } from "ttag";
 
+import { getLocales } from "metabase/account/profile/selectors";
+import { useUpdateUserMutation } from "metabase/api/user";
+import { useToast } from "metabase/common/hooks/use-toast";
 import { trackErrorDiagnosticModalOpened } from "metabase/common/components/ErrorPages/analytics";
 import { ForwardRefLink } from "metabase/common/components/Link";
 import { trackDataStudioOpened } from "metabase/common/data-studio/analytics";
@@ -41,6 +44,23 @@ export const AppSwitcher = ({ className }: { className?: string }) => {
 
   const user = useSelector(getUser);
   const isAdmin = useSelector(getUserIsAdmin);
+  const locales = useSelector(getLocales);
+  const hasRussian = locales?.some(([locale]) => locale === "ru");
+  const [updateUser, { isLoading: isUpdatingLocale }] = useUpdateUserMutation();
+  const [sendToast] = useToast();
+
+  async function changeLanguage(locale: "ru" | "en") {
+    if (!user || isUpdatingLocale) {
+      return;
+    }
+
+    try {
+      await updateUser({ id: user.id, locale }).unwrap();
+      window.location.reload();
+    } catch {
+      sendToast({ message: t`Could not change language`, icon: "warning" });
+    }
+  }
 
   // generate the proper set of list items for the current user
   // based on whether they're an admin or not
@@ -206,6 +226,16 @@ export const AppSwitcher = ({ className }: { className?: string }) => {
                     dispatch(openDiagnostics());
                   }}
                 >{t`Download diagnostics`}</Menu.Item>
+            )}
+            {user && hasRussian && (
+              <Menu.Item
+                disabled={isUpdatingLocale}
+                onClick={() =>
+                  void changeLanguage(user.locale === "ru" ? "en" : "ru")
+                }
+              >
+                {user.locale === "ru" ? "English" : "Русский"}
+              </Menu.Item>
             )}
             <Menu.Item
               onClick={() => dispatch(logout())}
