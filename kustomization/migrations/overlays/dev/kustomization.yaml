@@ -9,4 +9,4 @@ patches:
 - path: database.yaml
 images:
 - name: registry.faberge-eggs.ru/curves/migrations
-  newTag: sha-c6a71a863d406ae3e12c8cc3304146bef45f476a
+  newTag: sha-2e629dde44466c358156b3dbe8b5b87ee1795839
