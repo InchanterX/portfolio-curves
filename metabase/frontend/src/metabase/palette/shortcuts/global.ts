@@ -91,26 +91,6 @@ export const globalShortcuts = {
     shortcut: ["g d"],
     shortcutGroup: "global" as const,
   },
-  "navigate-browse-model": {
-    get name() {
-      return t`Browse models`;
-    },
-    get keywords() {
-      return t`go to models, view models, open models`;
-    },
-    shortcut: ["g m"],
-    shortcutGroup: "global" as const,
-  },
-  "navigate-browse-metric": {
-    get name() {
-      return t`Browse metrics`;
-    },
-    get keywords() {
-      return t`go to metrics, view metrics, open metrics`;
-    },
-    shortcut: ["g k"],
-    shortcutGroup: "global" as const,
-  },
   "navigate-data-studio": {
     get name() {
       return t`Go to Data Studio`;

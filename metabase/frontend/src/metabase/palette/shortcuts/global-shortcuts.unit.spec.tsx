@@ -71,8 +71,6 @@ describe("global keyboard shortcuts", () => {
   describe("navigation", () => {
     it.each([
       ["g d", "gd", "/browse/databases"],
-      ["g m", "gm", "/browse/models"],
-      ["g k", "gk", "/browse/metrics"],
       ["g t", "gt", "/trash"],
       ["g u", "gu", "/account/profile"],
       ["g a", "ga", "/admin/settings"],

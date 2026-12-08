@@ -39,13 +39,30 @@
               (map :msgid))
         violations))
 
+(defn- apply-project-translations [locale po-contents]
+  (if (= "ru" locale)
+    (let [directory (u/filename u/project-root-directory "locales" "portfolio-curves")
+          message-key (juxt :context :id)
+          overrides (into {} (map (juxt message-key identity))
+                          (:messages (i18n/po-contents locale directory)))]
+      (update po-contents :messages
+              (fn [messages]
+                (vals (merge-with (fn [original override]
+                                    (update override :source-references
+                                            #(distinct (concat (:source-references original) %))))
+                                  (into {} (map (juxt message-key identity)) messages)
+                                  overrides)))))
+    po-contents))
+
 (defn- create-artifacts-for-locale!
   "Generate frontend + backend artifacts for one `locale`. Parses the `.po` once, runs the autofix
   pass, then threads the cleaned contents through the scanner and both builders. Returns the
   violations the scanner flagged (post-autofix) for the aggregate report."
   [[locale directory]]
   (u/step (format "Create artifacts for locale %s" (pr-str locale))
-    (let [po-contents (i18n.autofix/autofix-po-contents (i18n/po-contents locale directory))
+    (let [po-contents (->> (i18n/po-contents locale directory)
+                          (apply-project-translations locale)
+                          i18n.autofix/autofix-po-contents)
           violations  (i18n.validation/invalid-messages-in-po locale po-contents)
           drop-msgids (msgids-to-drop violations)]
       (frontend/create-artifact-for-locale! locale drop-msgids po-contents)
