@@ -24,6 +24,7 @@ import type {
   SearchDashboardParameterValuesRequest,
   UpdateDashboardPropertyRequest,
   UpdateDashboardRequest,
+  User,
 } from "metabase-types/api";
 
 import { Api, type RtkCacheKeyed } from "./api";
@@ -39,6 +40,8 @@ import {
   provideValidDashboardFilterFieldTags,
   tag,
 } from "./tags";
+
+type DashboardShareRecipient = Pick<User, "id" | "email">;
 
 export const dashboardApi = Api.injectEndpoints({
   endpoints: (builder) => {
@@ -83,6 +86,33 @@ export const dashboardApi = Api.injectEndpoints({
         }),
         providesTags: (dashboard) =>
           dashboard ? provideDashboardTags(dashboard) : [],
+      }),
+      listDashboardShares: builder.query<DashboardShareRecipient[], DashboardId>({
+        query: (id) => `/api/dashboard/${id}/shares`,
+        providesTags: (_result, _error, id) => [idTag("dashboard", id)],
+      }),
+      grantDashboardShare: builder.mutation<
+        DashboardShareRecipient[],
+        { id: DashboardId; email: string }
+      >({
+        query: ({ id, email }) => ({
+          method: "POST",
+          url: `/api/dashboard/${id}/shares`,
+          body: { email },
+        }),
+        invalidatesTags: (_, error, { id }) =>
+          invalidateTags(error, [idTag("dashboard", id)]),
+      }),
+      revokeDashboardShare: builder.mutation<
+        void,
+        { id: DashboardId; userId: DashboardShareRecipient["id"] }
+      >({
+        query: ({ id, userId }) => ({
+          method: "DELETE",
+          url: `/api/dashboard/${id}/shares/${userId}`,
+        }),
+        invalidatesTags: (_, error, { id }) =>
+          invalidateTags(error, [idTag("dashboard", id)]),
       }),
       getDashboardQueryMetadata: builder.query<
         DashboardQueryMetadata,
@@ -315,6 +345,9 @@ export const dashboardApi = Api.injectEndpoints({
 });
 
 export const {
+  useListDashboardSharesQuery,
+  useGrantDashboardShareMutation,
+  useRevokeDashboardShareMutation,
   useGetDashboardQuery,
   useLazyGetDashboardQuery,
   useGetDashboardQueryMetadataQuery,

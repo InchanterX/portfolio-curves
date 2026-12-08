@@ -371,6 +371,9 @@
 
   Memoized per `*dashboard-load-key*` with a TTL of 10 seconds."
   [id]
+  (when *dashboard-load-key*
+    ;; Keep a cached dashboard load from outliving a revoked share.
+    (api/read-check (dashboards-rest.db/dashboard id)))
   ((get-dashboard-fn *dashboard-load-key*) id))
 
 (mu/defn- cards-to-copy :- [:map
@@ -623,6 +626,61 @@
           dashboard (get-dashboard resolved-id)]
       (u/prog1 (first (revisions/with-last-edit-info [dashboard] :dashboard))
         (events/publish-event! :event/dashboard-read {:object-id (:id dashboard) :user-id api/*current-user-id*})))))
+
+(defn- check-personal-share-manager!
+  [dashboard]
+  (api/check-404 dashboard)
+  (api/check-403
+   (and api/*current-user-id*
+        (not (:archived dashboard))
+        (t2/exists? :model/Collection
+                    :id (:collection_id dashboard)
+                    :personal_owner_id api/*current-user-id*)))
+  (api/write-check dashboard))
+
+(defn- personal-shares
+  [{:keys [id collection_id]}]
+  (let [user-ids (t2/select-fn-set :user_id :model/DashboardPersonalShare
+                                  :dashboard_id id :collection_id collection_id)]
+    (if (seq user-ids)
+      (t2/select [:model/User :id :email] :id [:in user-ids] {:order-by [[:email :asc]]})
+      [])))
+
+(api.macros/defendpoint :get "/:id/shares"
+  :- [:sequential [:map [:id ms/PositiveInt] [:email ms/Email]]]
+  "List the named recipients of a dashboard in the current user's personal collection."
+  [{:keys [id]} :- [:map [:id ms/PositiveInt]]]
+  (personal-shares (check-personal-share-manager! (dashboards-rest.db/dashboard id))))
+
+(api.macros/defendpoint :post "/:id/shares"
+  :- [:sequential [:map [:id ms/PositiveInt] [:email ms/Email]]]
+  "Grant an existing internal user read access to a dashboard in the current user's personal collection."
+  [{:keys [id]} :- [:map [:id ms/PositiveInt]]]
+  _query-params
+  [{:keys [email]} :- [:map {:closed true} [:email ms/Email]]]
+  (t2/with-transaction [_conn]
+    (let [dashboard (check-personal-share-manager! (t2/select-one :model/Dashboard :id id {:for :update}))
+          user-id (api/check-404
+                   (t2/select-one-pk :model/User
+                                     :email (u/lower-case-en email)
+                                     :type :personal
+                                     :tenant_id nil
+                                     :is_active true))]
+      (when-not (or (= user-id api/*current-user-id*)
+                    (t2/exists? :model/DashboardPersonalShare
+                                :dashboard_id id :user_id user-id :collection_id (:collection_id dashboard)))
+        (t2/insert! :model/DashboardPersonalShare
+                    {:dashboard_id id, :user_id user-id, :collection_id (:collection_id dashboard)}))
+      (personal-shares dashboard))))
+
+(api.macros/defendpoint :delete "/:id/shares/:user-id" :- ::api/generic-204-no-content
+  "Revoke a named recipient's direct dashboard access."
+  [{:keys [id user-id]} :- [:map [:id ms/PositiveInt] [:user-id ms/PositiveInt]]]
+  (t2/with-transaction [_conn]
+    (let [dashboard (check-personal-share-manager! (t2/select-one :model/Dashboard :id id {:for :update}))]
+      (t2/delete! :model/DashboardPersonalShare
+                  :dashboard_id id :user_id user-id :collection_id (:collection_id dashboard))))
+  api/generic-204-no-content)
 
 (api.macros/defendpoint :post "/:id/pdf" :- :any
   "Render Dashboard with ID to a PDF (server-side, the same way dashboard subscriptions render charts) and stream it

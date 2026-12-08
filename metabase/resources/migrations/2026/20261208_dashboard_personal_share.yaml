@@ -1,0 +1,56 @@
+databaseChangeLog:
+  - changeSet:
+      id: jp6ds8
+      author: portfolio-curves
+      comment: Store dashboard-specific access for named recipients
+      changes:
+        - createTable:
+            tableName: dashboard_personal_share
+            columns:
+              - column:
+                  name: id
+                  type: int
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: dashboard_id
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: collection_id
+                  type: int
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: dashboard_personal_share
+            columnNames: user_id, dashboard_id, collection_id
+            constraintName: uniq_personal_share_recipient
+        - addForeignKeyConstraint:
+            baseTableName: dashboard_personal_share
+            baseColumnNames: dashboard_id
+            referencedTableName: report_dashboard
+            referencedColumnNames: id
+            constraintName: fk_personal_share_dashboard
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: dashboard_personal_share
+            baseColumnNames: user_id
+            referencedTableName: core_user
+            referencedColumnNames: id
+            constraintName: fk_personal_share_user
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: dashboard_personal_share
+            baseColumnNames: collection_id
+            referencedTableName: collection
+            referencedColumnNames: id
+            constraintName: fk_personal_share_collection
+            onDelete: CASCADE

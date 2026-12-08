@@ -806,6 +806,31 @@
         (is (= (assoc crowberto-personal-coll :is_personal true :effective_location "/")
                (:collection (mt/user-http-request :crowberto :get 200 (format "dashboard/%d" dash-id)))))))))
 
+(deftest dashboard-personal-sharing-test
+  (let [owner-id (mt/user->id :rasta)
+        viewer-id (mt/user->id :lucky)
+        email (t2/select-one-fn :email :model/User :id viewer-id)
+        personal-id (:id (collection/user->personal-collection owner-id))]
+    (mt/with-temp [:model/Dashboard {dashboard-id :id} {:collection_id personal-id :creator_id owner-id}
+                   :model/Dashboard {other-id :id} {:collection_id personal-id :creator_id owner-id}]
+      (let [dashboard-url (format "dashboard/%d" dashboard-id)
+            shares-url (str dashboard-url "/shares")]
+        (mt/user-http-request :lucky :get 403 dashboard-url)
+        (mt/user-http-request :lucky :post 403 shares-url {:email email})
+        (mt/user-http-request :rasta :post 200 shares-url {:email email})
+        (mt/user-http-request :rasta :post 200 shares-url {:email email})
+        (is (= [{:id viewer-id :email email}]
+               (mt/user-http-request :rasta :get 200 shares-url)))
+        (is (false? (:can_write (mt/user-http-request :lucky :get 200 dashboard-url))))
+        (mt/user-http-request :lucky :get 403 (format "dashboard/%d" other-id))
+        (mt/with-model-cleanup [:model/Dashboard]
+          (let [destination-id (:id (collection/user->personal-collection viewer-id))]
+            (is (= destination-id
+                   (:collection_id (mt/user-http-request :lucky :post 200 (str dashboard-url "/copy")
+                                                         {:collection_id destination-id}))))))
+        (mt/user-http-request :rasta :delete 204 (str shares-url "/" viewer-id))
+        (mt/user-http-request :lucky :get 403 dashboard-url)))))
+
 (deftest dashboard-entity-id-test
   (testing "Dashboard endpoints accept entity IDs"
     (mt/with-temp [:model/Dashboard {dashboard-id :id dashboard-entity-id :entity_id}
