@@ -55,9 +55,7 @@ export const BASIC_ACTION_ORDER = [
   "navigate-trash",
   "navigate-home",
   "navigate-data-studio",
-  "navigate-browse-model",
   "navigate-browse-database",
-  "navigate-browse-metric",
   "navigate-data-apps",
 ];
 
@@ -304,30 +302,12 @@ export const useCommandPaletteBasicActions = ({
 
     const browseActions: RegisterShortcutProps[] = [
       {
-        id: "navigate-browse-model",
-        name: t`Browse models`,
-        section: "basic",
-        icon: "model",
-        perform: () => {
-          navigate("/browse/models");
-        },
-      },
-      {
         id: "navigate-browse-database",
         name: t`Browse databases`,
         section: "basic",
         icon: "database",
         perform: () => {
           navigate("/browse/databases");
-        },
-      },
-      {
-        id: "navigate-browse-metric",
-        name: t`Browse metrics`,
-        section: "basic",
-        icon: "metric",
-        perform: () => {
-          navigate("/browse/metrics");
         },
       },
     ];

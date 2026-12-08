@@ -47,7 +47,6 @@ import {
 import type { State } from "metabase/redux/store";
 import { getReferenceRoutes } from "metabase/reference/routes";
 import {
-  CanAccessOnboarding,
   CanAccessSettings,
   IsAdmin,
   IsAuthenticated,
@@ -144,11 +143,6 @@ const landingPage = () =>
     /* webpackChunkName: "home" */ "metabase/home/components/LandingPageRedirect"
   ).then(({ LandingPageRedirect }) => ({ Component: LandingPageRedirect }));
 
-const onboardingPage = () =>
-  import(
-    /* webpackChunkName: "onboarding" */ "metabase/home/components/Onboarding"
-  ).then(({ Onboarding }) => ({ Component: Onboarding }));
-
 const searchApp = () =>
   import(
     /* webpackChunkName: "search" */ "metabase/search/containers/SearchApp"
@@ -178,8 +172,6 @@ const userCollectionList = () =>
 const browsePage =
   (
     name:
-      | "BrowseMetrics"
-      | "BrowseModels"
       | "BrowseDatabases"
       | "BrowseSchemas"
       | "BrowseTables"
@@ -213,7 +205,7 @@ registerPagePrefetch("/explore", metricsViewerPage);
 registerPagePrefetch("/", landingPage, { exact: true });
 registerPagePrefetch("/collection/", collectionLanding);
 registerPagePrefetch("/trash", trashCollectionLanding);
-registerPagePrefetch("/browse", browsePage("BrowseModels"));
+registerPagePrefetch("/browse/databases", browsePage("BrowseDatabases"));
 
 // No link points at a modal, so hovering never says one is wanted. These are
 // fetched only in the background, where the point is that a tab which outlives a
@@ -276,8 +268,7 @@ export const getRoutes = (store: AppStore): RouteObject[] => [
 
               {
                 path: "getting-started",
-                element: <CanAccessOnboarding />,
-                children: [{ index: true, lazy: onboardingPage }],
+                element: redirect("/"),
               },
 
               { path: "search", lazy: searchApp },
@@ -419,9 +410,9 @@ export const getRoutes = (store: AppStore): RouteObject[] => [
               {
                 path: "browse",
                 children: [
-                  { index: true, element: redirect("/browse/models") },
-                  { path: "metrics", lazy: browsePage("BrowseMetrics") },
-                  { path: "models", lazy: browsePage("BrowseModels") },
+                  { index: true, element: redirect("/") },
+                  { path: "metrics", element: redirect("/") },
+                  { path: "models", element: redirect("/") },
                   { path: "databases", lazy: browsePage("BrowseDatabases") },
                   {
                     path: "databases/:slug",
