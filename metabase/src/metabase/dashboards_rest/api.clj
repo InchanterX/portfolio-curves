@@ -655,9 +655,9 @@
 (api.macros/defendpoint :post "/:id/shares"
   :- [:sequential [:map [:id ms/PositiveInt] [:email ms/Email]]]
   "Grant an existing internal user read access to a dashboard in the current user's personal collection."
-  [{:keys [id]} :- [:map [:id ms/PositiveInt]]]
-  _query-params
-  [{:keys [email]} :- [:map {:closed true} [:email ms/Email]]]
+  [{:keys [id]} :- [:map [:id ms/PositiveInt]]
+   _query-params
+   {:keys [email]} :- [:map {:closed true} [:email ms/Email]]]
   (t2/with-transaction [_conn]
     (let [dashboard (check-personal-share-manager! (t2/select-one :model/Dashboard :id id {:for :update}))
           user-id (api/check-404
