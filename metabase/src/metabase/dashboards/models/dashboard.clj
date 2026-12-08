@@ -129,7 +129,8 @@
                         maybe-populate-initially-published-at
                         public-sharing/add-public-uuid-prefix-if-changed)]
       (when (contains? changes :collection_id)
-        (dashboards.db/move-dashboard-questions! (:id dashboard) (:collection_id dashboard)))
+        (dashboards.db/move-dashboard-questions! (:id dashboard) (:collection_id dashboard))
+        (t2/delete! :model/DashboardPersonalShare :dashboard_id (:id dashboard)))
       (when (:parameters changes)
         (queries/upsert-or-delete-parameter-cards-from-parameters! "dashboard" (:id dashboard) (:parameters dashboard)))
       dashboard)))
@@ -167,10 +168,35 @@
 
 ;;; --------------------------------------------------- Permissions --------------------------------------------------
 
+(methodical/defmethod t2/table-name :model/DashboardPersonalShare [_model]
+  :dashboard_personal_share)
+
+(derive :model/DashboardPersonalShare :metabase/model)
+
+(defmethod app-db-copy/spec :model/DashboardPersonalShare [_model]
+  {:skip? false})
+
 (methodical/defmethod t2/batched-hydrate [:model/Dashboard :can_read]
-  "Whether the current user reads each of `dashboards`, as the content of its Collection."
+  "Whether the current user can read each dashboard through collection access or a direct share."
   [_model _k dashboards]
-  (collection/hydrate-content-can-read :model/Dashboard dashboards {:audit-rules? true}))
+  (let [hydrated (collection/hydrate-content-can-read :model/Dashboard dashboards {:audit-rules? true})
+        unreadable (remove #(or (nil? %) (mi/can-read? %)) hydrated)
+        ids (keep :id unreadable)
+        shares (when (and api/*current-user-id*
+                          (seq ids)
+                          (t2/exists? :model/User :id api/*current-user-id* :type :personal :tenant_id nil :is_active true))
+                 (into #{}
+                       (map (juxt :dashboard_id :collection_id))
+                       (t2/select :model/DashboardPersonalShare
+                                  :user_id api/*current-user-id*
+                                  :dashboard_id [:in ids])))]
+    (map (fn [dashboard]
+           (if (and dashboard
+                    (not (:archived dashboard))
+                    (contains? shares ((juxt :id :collection_id) dashboard)))
+             (vary-meta dashboard assoc :can_read true)
+             dashboard))
+         hydrated)))
 
 (methodical/defmethod t2/batched-hydrate [:model/Dashboard :can_write]
   "Whether the current user writes each of `dashboards`, as the content of its Collection."

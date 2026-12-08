@@ -36,6 +36,12 @@ spec:
           value: metabase_app
         - name: MB_SITE_NAME
           value: Portfolio Curves
+        - name: MB_SHOW_HOMEPAGE_DATA
+          value: 'false'
+        - name: MB_SHOW_HOMEPAGE_PIN_MESSAGE
+          value: 'false'
+        - name: MB_SHOW_HOMEPAGE_XRAYS
+          value: 'false'
         - name: MB_MCP_ENABLED
           value: 'false'
         - name: MB_TRANSFORMS_ENABLED

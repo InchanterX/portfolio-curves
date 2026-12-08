@@ -19,7 +19,6 @@ import S from "./CollectionHeader.module.css";
 import { CollectionInfoSidebarToggle } from "./CollectionInfoSidebarToggle";
 import { CollectionNewButton } from "./CollectionNewButton";
 import { CollectionPermissions } from "./CollectionPermissions";
-import CollectionTimeline from "./CollectionTimeline";
 import { CollectionUpload } from "./CollectionUpload";
 
 export interface CollectionHeaderProps {
@@ -67,7 +66,6 @@ export const CollectionHeader = ({
   const showUploadButton =
     collection.can_write && (canUpload || !uploadsEnabled);
   const showExportButton = isInstanceAnalytics && isAdmin && showUploadButton;
-  const showTimelinesButton = !isInstanceAnalytics;
   const showCollectionMenu = !isInstanceAnalytics && !isSemanticLayer;
 
   return (
@@ -97,9 +95,6 @@ export const CollectionHeader = ({
               isAdmin={isAdmin}
               onSaveFile={onSaveFile}
             />
-          )}
-          {showTimelinesButton && (
-            <CollectionTimeline collection={collection} />
           )}
           {showExportButton && <PLUGIN_AUDIT.CollectionExportAnalytics />}
           {isInstanceAnalytics && (

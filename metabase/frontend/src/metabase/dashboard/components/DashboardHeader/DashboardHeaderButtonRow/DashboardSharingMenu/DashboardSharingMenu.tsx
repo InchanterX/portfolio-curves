@@ -1,5 +1,8 @@
+import { type ReactNode, useState } from "react";
+import { t } from "ttag";
+
 import { isInstanceAnalyticsCollection } from "metabase/common/collections/utils";
-import { getUserIsAdmin } from "metabase/current-user";
+import { getUser, getUserIsAdmin } from "metabase/current-user";
 import {
   getIsDashCardsRunning,
   getSelectedTabId,
@@ -15,7 +18,7 @@ import { useSharingModal } from "metabase/embedding/hooks/use-sharing-modal";
 import { trackPublicLinkCopied } from "metabase/embedding/lib/analytics";
 import { useSelector } from "metabase/redux";
 import { useSetting } from "metabase/settings";
-import { Box, Flex } from "metabase/ui";
+import { Box, Flex, Menu } from "metabase/ui";
 import {
   dashboard as getDashboardUrl,
   publicDashboard as getPublicDashboardUrl,
@@ -24,17 +27,40 @@ import type { Dashboard } from "metabase-types/api";
 
 import { DashboardPublicLinkPopover } from "../../../DashboardInfoSidebar/DashboardPublicLinkPopover/DashboardPublicLinkPopover";
 
+import { DashboardShareModal } from "./DashboardShareModal";
+
 export function DashboardSharingMenu({ dashboard }: { dashboard: Dashboard }) {
   const isAdmin = useSelector(getUserIsAdmin);
+  const user = useSelector(getUser);
+  const [isShareModalOpen, setShareModalOpen] = useState(false);
+  const canManageShare =
+    dashboard.can_write &&
+    user != null &&
+    dashboard.collection?.personal_owner_id === user.id;
+  const shareItem = canManageShare ? (
+    <Menu.Item onClick={() => setShareModalOpen(true)}>
+      {t`Manage access`}
+    </Menu.Item>
+  ) : null;
 
   if (dashboard.archived) {
     return null;
   }
 
-  return isAdmin ? (
-    <AdminDashboardSharingMenu dashboard={dashboard} />
-  ) : (
-    <NonAdminDashboardSharingMenu dashboard={dashboard} />
+  return (
+    <>
+      {isAdmin ? (
+        <AdminDashboardSharingMenu dashboard={dashboard} shareItem={shareItem} />
+      ) : (
+        <NonAdminDashboardSharingMenu dashboard={dashboard} shareItem={shareItem} />
+      )}
+      {isShareModalOpen && canManageShare && (
+        <DashboardShareModal
+          dashboardId={dashboard.id}
+          onClose={() => setShareModalOpen(false)}
+        />
+      )}
+    </>
   );
 }
 
@@ -53,7 +79,13 @@ function CopyDashboardLinkButton({ dashboard }: { dashboard: Dashboard }) {
   );
 }
 
-function AdminDashboardSharingMenu({ dashboard }: { dashboard: Dashboard }) {
+function AdminDashboardSharingMenu({
+  dashboard,
+  shareItem,
+}: {
+  dashboard: Dashboard;
+  shareItem: ReactNode;
+}) {
   const { modalType, setModalType } =
     useSharingModal<DashboardSharingModalType>({
       resource: dashboard,
@@ -78,6 +110,7 @@ function AdminDashboardSharingMenu({ dashboard }: { dashboard: Dashboard }) {
       <SharingMenu
         actions={<CopyDashboardLinkButton dashboard={dashboard} />}
       >
+        {shareItem}
         {!isEmpty && (
           <ExportPdfMenuItem
             dashboard={dashboard}
@@ -105,7 +138,13 @@ function AdminDashboardSharingMenu({ dashboard }: { dashboard: Dashboard }) {
 
 // Non-admins can't create public links or embeds; they get the app link copy,
 // the PDF export, and a public link copy when one already exists.
-function NonAdminDashboardSharingMenu({ dashboard }: { dashboard: Dashboard }) {
+function NonAdminDashboardSharingMenu({
+  dashboard,
+  shareItem,
+}: {
+  dashboard: Dashboard;
+  shareItem: ReactNode;
+}) {
   const isDashCardsRunning = useSelector(getIsDashCardsRunning);
   const selectedTabId = useSelector(getSelectedTabId);
   const isEmpty = isDashboardOrTabEmpty(dashboard, selectedTabId);
@@ -113,6 +152,7 @@ function NonAdminDashboardSharingMenu({ dashboard }: { dashboard: Dashboard }) {
 
   return (
     <SharingMenu actions={<CopyDashboardLinkButton dashboard={dashboard} />}>
+      {shareItem}
       {!isEmpty && (
         <ExportPdfMenuItem dashboard={dashboard} loading={isDashCardsRunning} />
       )}

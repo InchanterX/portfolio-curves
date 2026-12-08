@@ -6,12 +6,10 @@ import { PLUGIN_REMOTE_SYNC } from "metabase/plugins";
 import { Divider } from "metabase/ui";
 
 import { SettingsNavItem } from "./SettingsNavItem";
-import { UpdatesNavItem } from "./UpdatesNavItem";
 
 const NavDivider = () => <Divider my="sm" />;
 
 export function SettingsNav() {
-  const hasHosting = useHasTokenFeature("hosting");
   const hasSaml = useHasTokenFeature("sso_saml");
   const hasJwt = useHasTokenFeature("sso_jwt");
   const hasOidc = useHasTokenFeature("sso_oidc");
@@ -45,7 +43,6 @@ export function SettingsNav() {
       )}
       <NavDivider />
       <SettingsNavItem path="email" label={t`Email`} icon="mail" />
-      {!hasHosting && <UpdatesNavItem />}
       <NavDivider />
       <SettingsNavItem
         path="localization"
@@ -59,8 +56,6 @@ export function SettingsNav() {
         label={t`Public sharing`}
         icon="share"
       />
-      <NavDivider />
-      <SettingsNavItem path="license" label={t`License`} icon="store" />
     </AdminNavWrapper>
   );
 }

@@ -12,7 +12,6 @@ import { ArchiveCollectionModal } from "metabase/collections/components/ArchiveC
 import { MoveCollectionModal } from "metabase/collections/components/MoveCollectionModal";
 import { Unauthorized } from "metabase/common/components/ErrorPages";
 import {
-  lazyModalRoute,
   modalRoute,
 } from "metabase/common/components/ModalRoute";
 import { MoveQuestionsIntoDashboardsModal } from "metabase/common/components/MoveQuestionsIntoDashboardsModal";
@@ -64,7 +63,6 @@ import {
   useParams,
 } from "metabase/router";
 import { RedirectIfSetup } from "metabase/setup/components/RedirectIfSetup";
-import { getCollectionTimelineRoutes } from "metabase/timelines/collections/routes";
 
 import { LoadCurrentUser } from "./LoadCurrentUser";
 import { createEntityIdRedirect } from "./routes-stable-id-aware";
@@ -131,13 +129,6 @@ const tableDetailPage = () =>
     /* webpackChunkName: "table-detail" */ "metabase/detail-view/pages/TableDetailPage"
   ).then(({ TableDetailPage }) => ({ Component: TableDetailPage }));
 
-const documentPage = () =>
-  import(/* webpackChunkName: "documents" */ "metabase/documents/routes").then(
-    ({ DocumentPageOuter }) => ({
-      Component: DocumentPageOuter,
-    }),
-  );
-
 const setupPage = () =>
   import(
     /* webpackChunkName: "setup" */ "metabase/setup/components/Setup"
@@ -199,11 +190,6 @@ const browsePage =
       (module) => ({ Component: module[name] }),
     );
 
-const commentsSidesheet = () =>
-  import(
-    /* webpackChunkName: "comments-sidesheet" */ "metabase/documents/components/CommentsSidesheet"
-  ).then(({ CommentsSidesheet }) => CommentsSidesheet);
-
 /**
  * Hovering a link into one of these chunks starts the fetch, so it is usually in
  * hand by the time the click lands. The router still awaits `lazy` and still
@@ -218,12 +204,6 @@ registerPagePrefetch("/question", queryBuilder);
 registerPagePrefetch("/model", queryBuilder);
 registerPagePrefetch("/table/", queryBuilder);
 registerPagePrefetch("/question/ask", metabotQueryBuilder);
-registerPagePrefetch("/document/", documentPage);
-// The sidesheet is a chunk of its own, and its route carries the document id
-// before the segment that names it, so a prefix cannot single it out. Registered
-// against the document prefix instead: 15 kb fetched alongside a page of 337 kb,
-// in exchange for the sidesheet already being there when it is opened.
-registerPagePrefetch("/document/", commentsSidesheet);
 registerPagePrefetch("/dashboard/", dashboardApp);
 registerPagePrefetch("/auto/dashboard/", automaticDashboardApp);
 registerPagePrefetch("/explore", metricsViewerPage);
@@ -306,14 +286,6 @@ export const getRoutes = (store: AppStore): RouteObject[] => [
               { path: "trash", lazy: trashCollectionLanding },
 
               {
-                path: "document/:entityId",
-                lazy: documentPage,
-                children: [
-                  lazyModalRoute("comments/:childTargetId", commentsSidesheet),
-                ],
-              },
-
-              {
                 path: "collection/entity/:entity_id/*",
                 element: createEntityIdRedirect({
                   parametersToTranslate: [
@@ -368,7 +340,6 @@ export const getRoutes = (store: AppStore): RouteObject[] => [
                       {PLUGIN_COLLECTIONS.cleanUpRoute}
                     </>,
                   ),
-                  ...getCollectionTimelineRoutes(),
                 ],
               },
 

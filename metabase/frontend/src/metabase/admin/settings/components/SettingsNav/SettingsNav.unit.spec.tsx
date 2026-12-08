@@ -237,11 +237,12 @@ describe("SettingsNav", () => {
     );
   });
 
-  it("should show License and Updates to admins", async () => {
+  it("should hide License and Updates from the settings menu", async () => {
     await setup({ initialRoute: "/admin/settings/general" });
 
-    expect(await screen.findByText("License")).toBeInTheDocument();
-    expect(screen.getByText("Updates")).toBeInTheDocument();
+    expect(await screen.findByText("General")).toBeInTheDocument();
+    expect(screen.queryByText("License")).not.toBeInTheDocument();
+    expect(screen.queryByText("Updates")).not.toBeInTheDocument();
   });
 
   it("should show Development nav item when custom viz dev mode is enabled", async () => {
