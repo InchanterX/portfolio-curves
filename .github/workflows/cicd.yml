@@ -144,7 +144,8 @@ jobs:
 
   update-dev:
     needs: [detect, build]
-    if: github.event_name != 'pull_request' && needs.build.result == 'success'
+    # Metabase-only builds skip integration, but still need to update the dev tag.
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.detect.result == 'success' && needs.build.result == 'success' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
