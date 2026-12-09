@@ -22,7 +22,6 @@ def test_defaults():
 
     assert settings.admin_first_name == "Admin"
     assert settings.site_name == "Portfolio curves"
-    assert settings.database_name == "curves_db"
     assert settings.editors_group == "Editors"
     assert settings.editor_emails == ()
 

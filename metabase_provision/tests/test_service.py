@@ -1,5 +1,3 @@
-import logging
-
 from metabase_provision.config import Settings
 from metabase_provision.domain import (
     ALL_USERS_GROUP,
@@ -15,7 +13,8 @@ from metabase_provision.service import provision
 
 ALL_USERS = Group(id=1, name=ALL_USERS_GROUP)
 ADMINS = Group(id=2, name="Administrators")
-CURVES_DB = Database(id=7, name="curves_db")
+CURVES_DB = Database(id=7, name="Curves DEV")
+SAMPLE_DB = Database(id=1, name="Sample Database")
 
 
 class FakeMetabase:
@@ -134,15 +133,16 @@ def test_existing_editors_group_is_reused():
     assert api.collection_permissions[editors.id] == EDITOR_COLLECTION_PERMISSION
 
 
-def test_missing_database_skips_data_permissions(caplog):
-    api = FakeMetabase(groups=[ALL_USERS, ADMINS], databases=[])
+def test_every_database_gets_reader_and_editor_permissions():
+    api = FakeMetabase(groups=[ALL_USERS, ADMINS],
+                       databases=[SAMPLE_DB, CURVES_DB])
 
-    with caplog.at_level(logging.WARNING, logger="metabase_provision"):
-        provision(api, make_settings())
+    provision(api, make_settings())
 
-    assert api.data_permissions == {}
-    assert "curves_db" in caplog.text
-    assert len(api.collection_permissions) == 2
+    editors = next(group for group in api.groups() if group.name == "Editors")
+    for database in (SAMPLE_DB, CURVES_DB):
+        assert api.data_permissions[(ALL_USERS.id, database.id)] == VIEWER_DATA_PERMISSIONS
+        assert api.data_permissions[(editors.id, database.id)] == EDITOR_DATA_PERMISSIONS
 
 
 def test_editor_emails_are_invited_and_assigned():
