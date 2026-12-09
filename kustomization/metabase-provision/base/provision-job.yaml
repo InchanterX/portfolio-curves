@@ -29,8 +29,6 @@ spec:
             cpu: 500m
             memory: 256Mi
         env:
-        - name: METABASE_DATABASE_NAME
-          value: curves_db
         - name: METABASE_EDITORS_GROUP
           value: Editors
         - name: MB_ADMIN_EMAIL

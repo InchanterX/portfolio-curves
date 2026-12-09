@@ -13,7 +13,6 @@ class Settings:
     admin_first_name: str = "Admin"
     admin_last_name: str = ""
     site_name: str = "Portfolio curves"
-    database_name: str = "curves_db"
     editors_group: str = "Editors"
     editor_emails: tuple[str, ...] = ()
     homepage_dashboard_id: int | None = None
@@ -41,7 +40,6 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         admin_first_name=env.get("MB_ADMIN_FIRST_NAME", "Admin"),
         admin_last_name=env.get("MB_ADMIN_LAST_NAME", ""),
         site_name=env.get("METABASE_SITE_NAME", "Portfolio curves"),
-        database_name=env.get("METABASE_DATABASE_NAME", "curves_db"),
         editors_group=env.get("METABASE_EDITORS_GROUP", "Editors"),
         editor_emails=editor_emails,
         homepage_dashboard_id=int(homepage_id) if homepage_id else None,

@@ -20,7 +20,7 @@ def provision(api: MetabaseApi, settings: Settings) -> None:
     _authenticate(api, settings)
     all_users = _find_group(api, ALL_USERS_GROUP)
     editors = _ensure_group(api, settings.editors_group)
-    _apply_permissions(api, settings, all_users, editors)
+    _apply_permissions(api, all_users, editors)
     _assign_editors(api, settings, editors)
     _ensure_group(api, "Trash access")
     if settings.homepage_dashboard_id is not None:
@@ -53,15 +53,11 @@ def _ensure_group(api: MetabaseApi, name: str) -> Group:
     return api.create_group(name)
 
 
-def _apply_permissions(api: MetabaseApi, settings: Settings, all_users: Group,
+def _apply_permissions(api: MetabaseApi, all_users: Group,
                        editors: Group) -> None:
-    database = next((db for db in api.databases()
-                     if db.name == settings.database_name), None)
-    if database is None:
-        LOGGER.warning(
-            "Database connection %s not found; skipping data permissions",
-            settings.database_name)
-    else:
+    # Default-deny: every current and future connection is read-only for
+    # All Users, so no database keeps Metabase's permissive defaults.
+    for database in api.databases():
         api.set_data_permissions(
             all_users.id, database.id, VIEWER_DATA_PERMISSIONS)
         api.set_data_permissions(
