@@ -133,6 +133,67 @@
   org.apache.commons/commons-lang3              {:mvn/version "3.20.0"}             ; helper methods for working with java.lang stuff
   org.apache.datasketches/datasketches-java     ^:antq/exclude                      ; Sketching algorithms (used for fingerprinting)
   {:mvn/version "7.0.1"}              ; version is fixed to ensure JDK21 compatibility.
+  ;; Required by org.apache.parquet/parquet-avro below. Exclusion list mirrors modules/drivers/hive-like so we
+  ;; don't pull in the whole Hadoop ecosystem; only Configuration and friends are needed on the classpath.
+  org.apache.hadoop/hadoop-common           {:mvn/version "3.4.1"
+                                             :exclusions  [org.apache.hadoop/hadoop-annotations
+                                                           com.google.guava/guava
+                                                           commons-cli/commons-cli
+                                                           org.apache.commons/commons-math3
+                                                           org.apache.httpcomponents/httpclient
+                                                           commons-codec/commons-codec
+                                                           commons-io/commons-io
+                                                           commons-net/commons-net
+                                                           commons-collections/commons-collections
+                                                           javax.servlet/javax.servlet-api
+                                                           jakarta.activation/jakarta.activation-api
+                                                           org.eclipse.jetty/jetty-server
+                                                           org.eclipse.jetty/jetty-util
+                                                           org.eclipse.jetty/jetty-servlet
+                                                           org.eclipse.jetty/jetty-webapp
+                                                           javax.servlet.jsp/jsp-api
+                                                           com.sun.jersey/jersey-core
+                                                           com.sun.jersey/jersey-servlet
+                                                           com.sun.jersey/jersey-server
+                                                           com.github.pjfanning/jersey-json
+                                                           org.codehaus.jettison/jettison
+                                                           ch.qos.reload4j/reload4j
+                                                           commons-beanutils/commons-beanutils
+                                                           org.apache.commons/commons-configuration2
+                                                           org.apache.commons/commons-lang3
+                                                           org.apache.commons/commons-text
+                                                           org.slf4j/slf4j-api
+                                                           org.slf4j/slf4j-reload4j
+                                                           org.apache.avro/avro
+                                                           com.google.re2j/re2j
+                                                           com.google.code.gson/gson
+                                                           org.apache.hadoop/hadoop-auth
+                                                           com.jcraft/jsch
+                                                           org.apache.curator/curator-client
+                                                           org.apache.curator/curator-recipes
+                                                           com.google.code.findbugs/jsr305
+                                                           org.apache.zookeeper/zookeeper
+                                                           io.netty/netty-handler
+                                                           io.netty/netty-transport-native-epoll
+                                                           io.dropwizard.metrics/metrics-core
+                                                           org.apache.commons/commons-compress
+                                                           org.bouncycastle/bcprov-jdk18on
+                                                           org.apache.kerby/kerb-core
+                                                           com.fasterxml.jackson.core/jackson-databind
+                                                           org.codehaus.woodstox/stax2-api
+                                                           com.fasterxml.woodstox/woodstox-core
+                                                           dnsjava/dnsjava
+                                                           org.xerial.snappy/snappy-java]}
+  ;; parquet-java's ParquetReadOptions references Hadoop's FileInputFormat at class-load time (needed by the
+  ;; Parquet reader used in tests).
+  org.apache.hadoop/hadoop-mapreduce-client-core {:mvn/version "3.4.1"
+                                                  :exclusions  [org.apache.hadoop/hadoop-yarn-client
+                                                                org.apache.hadoop/hadoop-yarn-common
+                                                                org.apache.hadoop/hadoop-hdfs-client
+                                                                org.apache.hadoop/hadoop-hdfs
+                                                                org.slf4j/slf4j-api
+                                                                ch.qos.reload4j/reload4j
+                                                                com.fasterxml.jackson.core/jackson-databind]}
   org.apache.httpcomponents.client5/httpclient5 {:mvn/version "5.6.4"}              ; pinned: must pair with httpcore5 5.4.x (upstream pairing); ClickHouse JDBC needs httpcore5 5.3.4+
   org.apache.httpcomponents.core5/httpcore5     {:mvn/version "5.4.3"}              ; pinned: 5.4.2+
   org.apache.httpcomponents.core5/httpcore5-h2  {:mvn/version "5.4.3"}              ; pinned: must match httpcore5 version
@@ -145,6 +206,9 @@
   {:mvn/version "2.26.1"}             ; allows the custom json logging format
   org.apache.logging.log4j/log4j-slf4j2-impl
   {:mvn/version "2.26.1"}             ; allows the slf4j2 API to work with log4j 2
+  ;; Parquet export for /api/v1/curves. parquet-avro brings parquet-hadoop, parquet-column and avro; Hadoop
+  ;; itself is provided explicitly above with a trimmed exclusion list.
+  org.apache.parquet/parquet-avro           {:mvn/version "1.15.2"}
   org.apache.pdfbox/pdfbox                  {:mvn/version "3.0.8"}              ; PDF generation (backend dashboard PDF prototype)
   org.apache.poi/poi                        {:mvn/version "5.5.1"}              ; Work with Office documents (e.g. Excel spreadsheets) -- newer version than one specified by Docjure
   org.apache.poi/poi-ooxml                  {:mvn/version "5.5.1"

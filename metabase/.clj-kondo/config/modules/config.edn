@@ -819,6 +819,21 @@
            util
            util.config}}
 
+  curves
+  {:team "Querying"
+   :api  #{metabase.curves.core metabase.curves.parquet metabase.curves.settings}
+   :uses #{api
+           driver
+           settings
+           util}
+   :model-imports #{:model/Database}}
+
+  curves.rest
+  {:api  #{metabase.curves.rest.api}
+   :uses #{api
+           curves
+           util}}
+
   dashboards
   {:team "UX West"
    :api  #{metabase.dashboards.autoplace
