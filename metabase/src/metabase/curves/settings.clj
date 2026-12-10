@@ -13,6 +13,7 @@
 
 (defsetting curves-warehouse-database
   (deferred-tru "Name of the Metabase database whose connection points at the curves warehouse.")
+  :encryption :no
   :visibility :internal
   :default    "curves_db"
   :export?    false)

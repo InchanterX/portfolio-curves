@@ -24,8 +24,8 @@
   [:map {:closed true}
    [:status [:enum 200]]
    [:headers [:map
-               {"Content-Type" [:enum "application/octet-stream"]}
-               {"Content-Disposition" :string}]]
+               ["Content-Type" [:enum "application/octet-stream"]]
+               ["Content-Disposition" :string]]]
    [:body :any]])
 
 (defn- enforce-curves-api-key
@@ -53,23 +53,20 @@
 ;; `snapshot_date` is snake_case because the external contract mandates it; TODO add an inline-ignore budget entry
 ;; via `./bin/mage kondo-ratchets`.
 #_{:clj-kondo/ignore [:metabase/validate-defendpoint-query-params-use-kebab-case]}
-(api.macros/defendpoint :get "/curves" :- ::parquet-download-response
+(api.macros/defendpoint :get "/" :- ::parquet-download-response
   "Download the curves grid (19 BCBS 368 buckets x 7 standard scenarios) for a snapshot date as a Parquet file.
   Without `snapshot_date` the latest available curves are returned. Requires the curves API key, see
   [[curves.settings/curves-api-key]]."
   [_route-params
-   {:keys [snapshot_date format]} :- [:map {:closed true}
-                                       [:snapshot_date {:optional true} [:maybe [:re #"^\d{4}-\d{2}-\d{2}$"]]]
-                                       [:format {:optional true} [:maybe [:enum "parquet"]]]]
-   respond
-   _raise]
+   {:keys [snapshot_date] format-param :format} :- [:map {:closed true}
+                                                    [:snapshot_date {:optional true} [:maybe [:re #"^\d{4}-\d{2}-\d{2}$"]]]
+                                                    [:format {:optional true} [:maybe [:enum "parquet"]]]]]
   (let [snapshot-date (parse-snapshot-date snapshot_date)
-        _             (api/check-400 (or (nil? format) (= "parquet" format))
+        _             (api/check-400 (or (nil? format-param) (= "parquet" format-param))
                                      (tru "Unsupported format: only parquet is available."))
         {:keys [snapshot-date rows]} (curves.core/export-rows snapshot-date)
         parquet-bytes (curves.parquet/rows->parquet-bytes rows)]
-    (respond
-     {:status  200
-      :headers {"Content-Type"        "application/octet-stream"
-                "Content-Disposition" (format "attachment; filename=\"curves_%s.parquet\"" snapshot-date)}
-      :body    (ByteArrayInputStream. parquet-bytes)})))
+    {:status  200
+     :headers {"Content-Type"        "application/octet-stream"
+               "Content-Disposition" (format "attachment; filename=\"curves_%s.parquet\"" snapshot-date)}
+     :body    (ByteArrayInputStream. parquet-bytes)}))

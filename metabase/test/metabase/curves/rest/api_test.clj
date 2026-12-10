@@ -2,10 +2,11 @@
   (:require
    [clojure.test :refer :all]
    [metabase.curves.core :as curves.core]
-   [metabase.curves.parquet :as curves.parquet]
+   [metabase.curves.test-util :as curves.test-util]
    [metabase.test :as mt]
    [metabase.test.fixtures :as fixtures]
-   [metabase.test.http-client :as client])
+   [metabase.test.http-client :as client]
+   [metabase.test.server.handler :as test.server.handler])
   (:import
    (java.io InputStream)
    (java.time LocalDate)))
@@ -17,7 +18,22 @@
 (def ^:private api-key-headers
   {:request-options {:headers {"x-metabase-apikey" "curves-test-key"}}})
 
-(defn- response-bytes
+(defn- raw-get
+  "Run a GET through the full server handler without [[client]]'s UTF-8 body coercion, which would corrupt
+  binary payloads."
+  [uri query-string]
+  (let [result (promise)]
+    ((test.server.handler/test-handler)
+     {:request-method :get
+      :uri            uri
+      :query-string   query-string
+      :remote-addr    "127.0.0.1"
+      :headers        {"x-metabase-apikey" "curves-test-key"}}
+     #(deliver result %)
+     #(throw %))
+    @result))
+
+(defn- body->bytes
   ^bytes [body]
   (cond
     (bytes? body)
@@ -28,7 +44,7 @@
       (.readAllBytes in))
 
     :else
-    (.getBytes (str body) "UTF-8")))
+    (throw (ex-info "Unexpected response body type" {:type (type body)}))))
 
 (deftest requires-api-key-test
   (mt/with-temporary-setting-values [curves-api-key "curves-test-key"]
@@ -50,17 +66,15 @@
                         :df            (double (- 100 (* 0.01 i)))})
                      (range (* 19 7)))]
       (mt/with-dynamic-fn-redefs [curves.core/export-rows (fn [snapshot-date]
-                                              {:snapshot-date (or snapshot-date (LocalDate/parse "2026-11-28"))
-                                               :rows          rows})]
+                                                            {:snapshot-date (or snapshot-date (LocalDate/parse "2026-11-28"))
+                                                             :rows          rows})]
         (testing "200 with a Parquet payload"
-          (let [response (client/client-full-response :get 200 "v1/curves" api-key-headers)]
+          (let [response (raw-get "/api/v1/curves" nil)]
             (is (= 200 (:status response)))
             (is (= "application/octet-stream" (get-in response [:headers "Content-Type"])))
-            (is (= rows (curves.parquet/parquet-bytes->rows (response-bytes (:body response)))))))
+            (is (= rows (curves.test-util/parquet-bytes->rows (body->bytes (:body response)))))))
         (testing "snapshot_date and format query params are accepted"
-          (let [response (client/client-full-response :get 200 "v1/curves" api-key-headers
-                                                      :snapshot_date "2026-11-28"
-                                                      :format        "parquet")]
+          (let [response (raw-get "/api/v1/curves" "snapshot_date=2026-11-28&format=parquet")]
             (is (= 200 (:status response)))))
         (testing "400 on an unsupported format"
           (client/client :get 400 "v1/curves" api-key-headers :format "csv"))))))

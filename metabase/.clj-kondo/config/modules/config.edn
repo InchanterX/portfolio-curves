@@ -820,8 +820,8 @@
            util.config}}
 
   curves
-  {:team "Curves"
-   :api  #{metabase.curves.core metabase.curves.db metabase.curves.parquet metabase.curves.settings}
+  {:team "Querying"
+   :api  #{metabase.curves.core metabase.curves.parquet metabase.curves.settings}
    :uses #{api
            driver
            settings
@@ -829,8 +829,7 @@
    :model-imports #{:model/Database}}
 
   curves.rest
-  {:team "Curves"
-   :api  #{metabase.curves.rest.api}
+  {:api  #{metabase.curves.rest.api}
    :uses #{api
            curves
            util}}

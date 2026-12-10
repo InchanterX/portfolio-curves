@@ -1,7 +1,8 @@
 (ns metabase.curves.parquet-test
   (:require
    [clojure.test :refer :all]
-   [metabase.curves.parquet :as curves.parquet])
+   [metabase.curves.parquet :as curves.parquet]
+   [metabase.curves.test-util :as curves.test-util])
   (:import
    (java.nio.charset StandardCharsets)))
 
@@ -23,7 +24,7 @@
     (testing "has Parquet magic bytes"
       (is (= "PAR1" (String. ^bytes (byte-array (take 4 bytes)) StandardCharsets/UTF_8))))
     (testing "reads back the same rows with contract column types"
-      (let [rows (curves.parquet/parquet-bytes->rows bytes)]
+      (let [rows (curves.test-util/parquet-bytes->rows bytes)]
         (is (= (* 19 7) (count rows)))
         (is (every? #(instance? Integer (:bucket_id %)) rows))
         (is (every? #(instance? Float (:tenor_years %)) rows))

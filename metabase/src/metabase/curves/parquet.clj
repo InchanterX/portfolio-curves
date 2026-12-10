@@ -1,13 +1,13 @@
 (ns metabase.curves.parquet
   "Encode curve export rows as a Parquet file."
   (:import
-   (java.io ByteArrayInputStream ByteArrayOutputStream)
+   (java.io ByteArrayOutputStream)
    (org.apache.avro Schema$Parser)
    (org.apache.avro.generic GenericData$Record)
    (org.apache.hadoop.conf Configuration)
-   (org.apache.parquet.avro AvroParquetReader AvroParquetWriter)
+   (org.apache.parquet.avro AvroParquetWriter)
    (org.apache.parquet.hadoop.metadata CompressionCodecName)
-   (org.apache.parquet.io DelegatingSeekableInputStream InputFile OutputFile PositionOutputStream)))
+   (org.apache.parquet.io OutputFile PositionOutputStream)))
 
 (set! *warn-on-reflection* true)
 
@@ -21,20 +21,21 @@
                "{\"name\":\"scenario_code\",\"type\":\"string\"},"
                "{\"name\":\"df\",\"type\":\"double\"}]}")))
 
-(deftype ^:private ByteArrayPositionOutputStream [^ByteArrayOutputStream out]
-  PositionOutputStream
-  (getPos [_] (.size out))
-  (write [_ ^int b] (.write out b))
-  (write [_ ^bytes b] (.write out b))
-  (write [_ ^bytes b ^int off ^int len] (.write out b off len))
-  (close [_])
-  (flush [_]))
+(defn- ->position-output-stream
+  ^PositionOutputStream [^ByteArrayOutputStream out]
+  (proxy [PositionOutputStream] []
+    (getPos [] (.size out))
+    (write
+      ([x] (if (number? x)
+             (.write out (int x))
+             (.write out ^bytes x)))
+      ([^bytes b off len] (.write out b (int off) (int len))))))
 
 (defn- ->output-file
   ^OutputFile [^ByteArrayOutputStream out]
   (reify OutputFile
-    (create [_ _] (ByteArrayPositionOutputStream. out))
-    (createOrOverwrite [_ _] (ByteArrayPositionOutputStream. out))
+    (create [_ _] (->position-output-stream out))
+    (createOrOverwrite [_ _] (->position-output-stream out))
     (supportsBlockSize [_] false)
     (defaultBlockSize [_] 0)))
 
@@ -50,28 +51,9 @@
                            (.build))]
       (doseq [{:keys [bucket_id tenor_years scenario_code df]} rows]
         (let [record (GenericData$Record. row-schema)]
-          (.put record "bucket_id" (int bucket_id))
-          (.put record "tenor_years" (float tenor_years))
+          (.put record "bucket_id" (Integer/valueOf (int bucket_id)))
+          (.put record "tenor_years" (Float/valueOf (float tenor_years)))
           (.put record "scenario_code" (str scenario_code))
-          (.put record "df" (double df))
+          (.put record "df" (Double/valueOf (double df)))
           (.write writer record))))
     (.toByteArray out)))
-
-(defn- ->input-file
-  ^InputFile [^bytes bytes]
-  (reify InputFile
-    (getLength [_] (alength bytes))
-    (newStream [_] (DelegatingSeekableInputStream/wrap (ByteArrayInputStream. bytes)))))
-
-(defn parquet-bytes->rows
-  "Read rows back from a Parquet file produced by [[rows->parquet-bytes]]. Test and dev helper."
-  [^bytes bytes]
-  (with-open [reader (.build (AvroParquetReader/builder (->input-file bytes)))]
-    (loop [rows []]
-      (if-let [record (.read reader)]
-        (recur (conj rows
-                     {:bucket_id     (.get ^GenericData$Record record "bucket_id")
-                      :tenor_years   (.get ^GenericData$Record record "tenor_years")
-                      :scenario_code (.get ^GenericData$Record record "scenario_code")
-                      :df            (.get ^GenericData$Record record "df")}))
-        rows))))
