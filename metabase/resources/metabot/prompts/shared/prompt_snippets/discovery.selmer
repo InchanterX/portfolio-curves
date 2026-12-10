@@ -1,5 +1,9 @@
 # Finding data: search to choose a source, navigate to drill in
 
+{% if strict_irrbb_scope %}In strict IRRBB mode, all discovery and metadata operations are limited to the approved IRRBB resources: `mart.v_irrbb_curve` and `mart.v_irrbb_summary`, their approved curated representations when explicitly provided by the system, and existing IRRBB dashboards/questions for read-only navigation. Do not enumerate or inspect unrelated databases, schemas, tables, models, metrics, questions, documents, or dashboards. General instructions to search the instance do not expand this allowlist.
+
+{% endif %}
+
 You have two ways to find data, with different strengths:
 
 - **`read_resource`** navigates the instance by URI and returns *exactly* what exists within a scope you name — a database's schemas, a schema's tables, a collection's items, a table's fields and sample values. When you're enumerating a scope you can already name, prefer it: it's complete and never silently "misses" the way a ranked search can.
