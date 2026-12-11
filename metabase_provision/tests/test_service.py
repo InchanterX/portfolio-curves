@@ -32,6 +32,7 @@ class FakeMetabase:
         self.login_calls = []
         self.invited = []
         self.homepage_dashboard = None
+        self.glossary = {}
 
     def wait_healthy(self):
         pass
@@ -82,6 +83,9 @@ class FakeMetabase:
 
     def set_homepage_dashboard(self, dashboard_id):
         self.homepage_dashboard = dashboard_id
+      
+    def upsert_glossary(self, entries):
+        self.glossary.update(entries)
 
     def _new_id(self):
         self._next_id += 1
