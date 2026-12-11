@@ -124,3 +124,13 @@ class MetabaseClient:
                 f"Metabase API {method} {url} failed with status "
                 f"{response.status_code}: {response.text[:500]}")
         return response
+    
+    def upsert_glossary(self, entries: dict[str, str]) -> None:
+        current = {e["term"]: e for e in
+                self._request("GET", "/api/glossary").json()["data"]}
+        for term, definition in entries.items():
+            body = {"term": term, "definition": definition}
+            if term not in current:
+                self._request("POST", "/api/glossary", json=body)
+            elif current[term]["definition"] != definition:
+                self._request("PUT", f"/api/glossary/{current[term]['id']}", json=body)
