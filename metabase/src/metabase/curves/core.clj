@@ -11,6 +11,7 @@
    [metabase.api.common :as api]
    [metabase.curves.db :as curves.db]
    [metabase.driver.sql-jdbc.execute :as sql-jdbc.execute]
+   [metabase.driver.util :as driver.u]
    [metabase.util.i18n :refer [tru]])
   (:import
    (java.sql Date)
@@ -54,14 +55,15 @@
                 :scenario_code scenario_code
                 :df            (discount-factor rate_pct tenor_years)}))
         (sql-jdbc.execute/reducible-query
-         (curves.db/warehouse-database)
+         (driver.u/lib-database (curves.db/warehouse-database-id))
          [snapshot-rows-sql scenario-prefix (Date/valueOf snapshot-date)])))
 
 (defn latest-snapshot-date
   "Latest curve date available in the warehouse, or nil when the warehouse has no curves."
   []
-  (when-let [latest (:latest (first (into [] (sql-jdbc.execute/reducible-query (curves.db/warehouse-database)
-                                                                               [latest-snapshot-sql]))))]
+  (when-let [latest (:latest (first (into [] (sql-jdbc.execute/reducible-query
+                                              (driver.u/lib-database (curves.db/warehouse-database-id))
+                                              [latest-snapshot-sql]))))]
     (if (instance? LocalDate latest)
       latest
       (.toLocalDate ^Date latest))))
