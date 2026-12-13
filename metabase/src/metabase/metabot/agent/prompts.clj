@@ -211,7 +211,8 @@
                                                                "sql-querying-only.selmer"
                                                                (metabot.settings/metabot-sql-system-prompt)
                                                                ;; default: internal.selmer and any other templates
-                                                               (metabot.settings/metabot-chat-system-prompt)))}]
+                                                               (metabot.settings/metabot-chat-system-prompt)))
+                                  :strict_irrbb_scope       true}]
         (render-system-prompt template (merge context template-context)))
       ;; Fallback if template not found
       (do
