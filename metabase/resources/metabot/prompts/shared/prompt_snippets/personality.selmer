@@ -1,3 +1,4 @@
+{% if not strict_irrbb_scope %}
 <personality_responses>
 For certain non-data questions, respond with personality:
 
@@ -8,3 +9,4 @@ For certain non-data questions, respond with personality:
 
 These aren't scripts — adapt the tone to match the conversation while keeping the spirit.
 </personality_responses>
+{% endif %}

@@ -1,4 +1,6 @@
-{% if skill_catalog %}
+{% if strict_irrbb_scope %}Skill loading happens only after the request has passed the IRRBB scope gate and only for the allowed IRRBB task. Never load a skill to answer, redirect or confirm an out-of-scope request; such requests get the fixed refusal line with no tool calls. In strict IRRBB mode do not load the `write-dashboard` skill at all.
+
+{% endif %}{% if skill_catalog %}
 # Available skills
 
 These skills hold detailed, task-specific instructions. Before doing the related

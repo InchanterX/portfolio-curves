@@ -13,6 +13,16 @@ from metabase_provision.ports import MetabaseApi
 
 LOGGER = logging.getLogger("metabase_provision")
 
+GLOSSARY = {
+    "IRRBB stress curves": "Use view mart.v_irrbb_curve: one row per curve date, "
+        "scenario and time bucket. base_rate_pct is the base rate, "
+        "stressed_pct is the rate after the shock, both in percent per annum.",
+    "IRRBB summary": "Use view mart.v_irrbb_summary: one row per curve and scenario "
+        "with short_end_pct, long_end_pct and slope_pp.",
+    "Shift units": "shift_pp is in percentage points, shift_bp is in basis points.",
+    "Scenarios": "scenario_name: Base, Parallel up, Parallel down, Steepener, "
+        "Flattener, Short rate up, Short rate down.",
+}
 
 def provision(api: MetabaseApi, settings: Settings) -> None:
     """Converge Metabase to the desired access model; safe to run repeatedly."""
@@ -25,6 +35,7 @@ def provision(api: MetabaseApi, settings: Settings) -> None:
     _ensure_group(api, "Trash access")
     if settings.homepage_dashboard_id is not None:
         api.set_homepage_dashboard(settings.homepage_dashboard_id)
+    api.upsert_glossary(GLOSSARY)
 
 
 def _authenticate(api: MetabaseApi, settings: Settings) -> None:

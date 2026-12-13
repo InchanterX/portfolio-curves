@@ -1,3 +1,10 @@
-*.sh text eol=lf
-*.sql text eol=lf
-*.yaml text eol=lf
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Эти файлы и в оригинальном Metabase лежат с CRLF, не трогаем
+metabase/docs/databases/users-roles-privileges.md -text
+metabase/e2e/support/assets/dog_breeds.csv -text
+metabase/e2e/support/assets/pokedex.tsv -text
+metabase/frontend/fonts/Merriweather/OFL.txt -text
