@@ -48,6 +48,12 @@ spec:
           value: 'false'
         - name: MB_CURVES_TRASH_ACCESS_GROUP
           value: Trash access
+        - name: MB_CURVES_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: curves-api-key
+              key: MB_CURVES_API_KEY
+              optional: true
         - name: MB_CURVES_USER_NOTIFICATIONS_ENABLED
           value: 'false'
         - name: MB_ENABLE_EMBEDDING_MODULAR
