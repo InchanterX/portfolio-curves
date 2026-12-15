@@ -1,0 +1,16 @@
+# Template for kustomization/metabase/overlays/<env>/curves-api-key.yaml.
+# Fill via kustomization/scripts/seal-curves-api-key.sh dev|prod instead of editing ciphertext by hand.
+# Commit only the SealedSecret (ciphertext). Never commit plaintext MB_CURVES_API_KEY or unsealed Secrets.
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: curves-api-key
+  namespace: REPLACE_WITH_TARGET_NAMESPACE
+spec:
+  encryptedData:
+    MB_CURVES_API_KEY: REPLACE_BY_KUBESEAL
+  template:
+    metadata:
+      name: curves-api-key
+      namespace: REPLACE_WITH_TARGET_NAMESPACE
+    type: Opaque

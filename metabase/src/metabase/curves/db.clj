@@ -8,11 +8,11 @@
 
 (set! *warn-on-reflection* true)
 
-(defn warehouse-database
-  "The Database whose connection points at the curves warehouse, per
+(defn warehouse-database-id
+  "ID of the Database whose connection points at the curves warehouse, per
   [[curves.settings/curves-warehouse-database]]. Throws a 500 when it is not configured."
   []
-  (let [database-name (curves.settings/curves-warehouse-database)]
-    (api/check-500
-     (t2/select-one :model/Database :name database-name)
-     (tru "Curves warehouse database {0} is not configured." (pr-str database-name)))))
+  (let [database-name (curves.settings/curves-warehouse-database)
+        database-id   (some-> (t2/select-one :model/Database :name database-name) :id)]
+    (api/check-500 database-id
+                   (tru "Curves warehouse database {0} is not configured." (pr-str database-name)))))
