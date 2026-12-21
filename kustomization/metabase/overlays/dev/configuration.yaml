@@ -12,14 +12,3 @@ spec:
               value: postgres.curves-postgres-dev.svc.cluster.local
             - name: MB_SITE_URL
               value: https://curves-dev.faberge-eggs.ru
-            - name: MB_LLM_OPENAI_COMPATIBLE_API_BASE_URL
-              value: https://api.groq.com/openai/v1
-            - name: MB_LLM_METABOT_PROVIDER
-              value: openai-compatible/openai/gpt-oss-120b
-            - name: MB_LLM_MINI_MODEL
-              value: openai-compatible/openai/gpt-oss-20b
-            - name: MB_LLM_OPENAI_COMPATIBLE_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: metabase-llm
-                  key: MB_LLM_OPENAI_COMPATIBLE_API_KEY
