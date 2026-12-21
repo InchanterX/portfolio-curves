@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: curves-api-key
+  namespace: curves-metabase-prod
+spec:
+  encryptedData:
+    MB_CURVES_API_KEY: AgA5UK7JkaX0rAynPpJLlNIOiyCTm6ypzGTJdJPcYlZatxDzv2YUTAD2h7wg+L2NoeG1kMPkAJb7XbNJ61z2rwVwiKcANmVRq1ts4dPnIs3BR8EQuS3lC6el8JomLpQsQgdlP5o/q44Zpcikh/iUoA4c40xsGvlzkLUR5QRj8U3zr1Ip20YcjQy9S/uUnxvwm9sMeS33Zbwuxrb0LRBNqQYFjwym4SvyD/jj9j2zrjTe9alL9CgZSR2N/LN6BTvYfMTOKpwUnYWXtP6N0TSDLXE6hIp9WG3bRhhE9mB4OFeo2vEsh8/5lBJXXdXLR/9dxQDrxsSu1elXW6iXM2CGH08Gym4HijUR/0FqtPm350I5YAchl5DWurDIFAKJYlBH/h5NoIHP0zMhxGSn5asveXySX0w7dSGfCD9hNCOZ7o8A9Gr0stAMV1E5HWARRrR+yXqe9qx95HsHf8zVkOzYejK7lviEc/7OvHoHac+FLb20IzyV4zySn72++ArPG9eoBZ3zMCMcNSzzNzgAd9HqIgKLTCfPAOC9U3g4m3rR+mKfkg109cTehC9/q6xSDdDrhzowR91DsFAsXzLEqWZ5Ro4LVfch2DPUfOo1Wl793dTZ4A6pZDZv2DzpnQbksPtH9tTUdAzggnDdEayifquHjnZacOLVHsNQGs0i7n1ahvFBeIpOHXd1Ke4EsU4xAz8jvNWM3lYwU7nKxTBM3vln6brMErRnS9u9PQM4JttiGrBgbHoNl0hWOrs6YtOXCd4kEnyf6+o6y2id9+PmZFvh7gnT
+  template:
+    metadata:
+      name: curves-api-key
+      namespace: curves-metabase-prod
