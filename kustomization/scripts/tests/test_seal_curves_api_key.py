@@ -34,6 +34,7 @@ def test_curves_key_sealing_isolated_and_failure_safe(tmp_path, environment, new
         ),
         "openssl": "printf '%064d\\n' 0\n",
         "kubeseal": (
+            'printf "%s\\n" "$*" >> "$SEAL_CONTROLLER_LOG"\n'
             'if [[ "$*" == *--fetch-cert* ]]; then printf "cert\\n"; exit 0; fi\n'
             'cat >/dev/null\n[[ "${FAIL_SEAL:-}" != 1 ]] || exit 1\n'
             "printf 'apiVersion: bitnami.com/v1alpha1\\nkind: SealedSecret\\nmetadata:\\n  name: mock\\n'\n"
@@ -48,6 +49,7 @@ def test_curves_key_sealing_isolated_and_failure_safe(tmp_path, environment, new
 
     def run(key_input=api_key, fail=False):
         command = 'export PATH="$PWD/bin:$PATH"; export SEAL_LOG="$PWD/seal.log"; '
+        command += 'export SEAL_CONTROLLER_LOG="$PWD/controller.log"; '
         if fail:
             command += "export FAIL_SEAL=1; "
         command += "bash kustomization/scripts/seal-curves-api-key.sh " + environment
@@ -73,6 +75,9 @@ def test_curves_key_sealing_isolated_and_failure_safe(tmp_path, environment, new
     assert f"--namespace curves-metabase-{environment} " in calls[0] + " "
     assert "--from-file=MB_CURVES_API_KEY=" in calls[0]
     assert api_key not in calls[0]
+    assert "--controller-name sealed-secrets-controller --controller-namespace infrastructure-dev --fetch-cert" in (
+        tmp_path / "controller.log"
+    ).read_text()
 
     kustomization = (overlay / "kustomization.yaml").read_text().splitlines()
     assert kustomization.count("- curves-api-key.yaml") == 1

@@ -18,7 +18,7 @@ umask 077
 
 environment=${1:?Usage: bash seal-curves-api-key.sh dev|prod [controller-name] [controller-namespace]}
 controller_name=${2:-sealed-secrets-controller}
-controller_namespace=${3:-kube-system}
+controller_namespace=${3:-infrastructure-dev}
 case "$environment" in dev|prod) ;; *) printf 'Environment must be dev or prod\n' >&2; exit 1 ;; esac
 for tool in kubectl kubeseal awk; do
   command -v "$tool" >/dev/null || { printf 'Missing command: %s\n' "$tool" >&2; exit 1; }
