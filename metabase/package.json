@@ -101,6 +101,7 @@
     "events": "^3.3.0",
     "eventsource-parser": "^3.0.6",
     "fast-text-encoding": "^1.0.6",
+    "fflate": "0.8.3",
     "formik": "^2.4.5",
     "frimousse": "^0.4.0",
     "fuse.js": "^7.1.0",
