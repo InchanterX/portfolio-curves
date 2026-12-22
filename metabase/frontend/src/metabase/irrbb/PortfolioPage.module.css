@@ -295,3 +295,9 @@
     position: static;
   }
 }
+
+.importError {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--mb-color-feedback-negative-strong);
+}

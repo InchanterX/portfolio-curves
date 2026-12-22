@@ -14,6 +14,7 @@ import {
   isInfo,
 } from "metabase-types/guards/irrbb";
 
+import { CsvImport } from "./CsvImport";
 import { Market } from "./Market";
 import { Deal, Picker, formatReportDate, title, useCards } from "./Portfolio";
 import S from "./PortfolioPage.module.css";
@@ -564,6 +565,15 @@ export function PortfolioPage({ view }: { view: IrrbbView }) {
           </span>
         )}
       </header>
+      {view === "calculate" && (
+        <>
+          <div className={S.pageTitle}>
+            <h1>{t`Расчёт портфеля`}</h1>
+            <span>{t`7 сценариев · CF и PV`}</span>
+          </div>
+          <CsvImport />
+        </>
+      )}
       {view === "report" ? (
         <ReportPage
           run={id}
@@ -573,15 +583,9 @@ export function PortfolioPage({ view }: { view: IrrbbView }) {
         />
       ) : !info ? (
         <div>
-          <h1>
-            {
-              {
-                calculate: t`Расчёт портфеля`,
-                history: t`История расчётов`,
-                tables: t`Таблицы`,
-              }[view]
-            }
-          </h1>
+          {view !== "calculate" && (
+            <h1>{view === "history" ? t`История расчётов` : t`Таблицы`}</h1>
+          )}
           <p role={error ? "alert" : "status"}>{error || t`Загрузка…`}</p>
         </div>
       ) : view === "tables" ? (
@@ -590,10 +594,6 @@ export function PortfolioPage({ view }: { view: IrrbbView }) {
         <Runs info={info} />
       ) : (
         <>
-          <div className={S.pageTitle}>
-            <h1>{t`Расчёт портфеля`}</h1>
-            <span>{t`7 сценариев · CF и PV`}</span>
-          </div>
           <div className={S.desk}>
             <Launch info={info} />
             <Chart />

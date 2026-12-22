@@ -41,3 +41,29 @@ export function setupIrrbbEndpoints() {
     next: "",
   });
 }
+
+export function setupCsvImportEndpoint({ invalid = false } = {}) {
+  fetchMock.post(
+    "path:/api/v1/calculations/import-csv",
+    invalid
+      ? {
+          status: 400,
+          body: {
+            error: "validation_error",
+            message: "Проверьте данные",
+            details: ["Строка 2: нет номера сделки"],
+          },
+        }
+      : {
+          status: 200,
+          body: {
+            run_id: "csv-42",
+            run_name: "Мой импорт",
+            profile: "sample",
+            status: "pending",
+            deals_count_estimate: 1500,
+            message: "Файл принят",
+          },
+        },
+  );
+}
