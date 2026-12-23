@@ -90,6 +90,12 @@ uv run --project collector_job --locked curves-collector \
 uv run --project metabase_provision --locked curves-metabase-provision
 ```
 
+## Факторный анализ портфеля
+
+Модуль команды факторного анализа собран в [factor-analysis](factor-analysis/README.md).
+Он использует базовые кривые из общей витрины PostgreSQL и сравнивает два среза
+сделок и их будущих денежных потоков. [Запуск, формат входа и проверка Metabot](factor-analysis/INTEGRATION.md).
+
 ## Проверки
 
 ```bash

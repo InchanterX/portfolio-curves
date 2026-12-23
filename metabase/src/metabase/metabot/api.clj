@@ -26,6 +26,7 @@
    [metabase.metabot.envelope :as metabot.envelope]
    [metabase.metabot.feedback :as metabot.feedback]
    [metabase.metabot.persistence :as metabot.persistence]
+   [metabase.metabot.scope-guard :as scope-guard]
    [metabase.metabot.self :as metabot.self]
    [metabase.metabot.self.core :as self.core]
    [metabase.metabot.settings :as metabot.settings]
@@ -225,7 +226,8 @@
             thrown     (volatile! nil)
             ;; Read once, so the stream reports the same window the row's verdict is judged against.
             window     (metabot.self/context-window-tokens (metabot.settings/llm-metabot-provider))
-            xf         (comp (u/tee-xf parts-atom)
+            xf         (comp (if (scope-guard/enabled?) (scope-guard/guard-xf (:content message)) identity)
+                             (u/tee-xf parts-atom)
                              (self.core/parts->aisdk-sse-xf
                               (cond-> {:message-id            external-id
                                        :context-window-tokens window}
@@ -246,7 +248,7 @@
                                :tracking-opts         {:session-id conversation-id}
                                ;; A query a tool is running stops when the client goes away.
                                :request-canceled-chan canceled-chan}
-                        debug? (assoc :debug? true))))
+                        (and debug? (not (scope-guard/enabled?))) (assoc :debug? true))))
           (catch org.eclipse.jetty.io.EofException _
             (vreset! canceled? true)
             (log/debug "Client disconnected during native agent streaming"))

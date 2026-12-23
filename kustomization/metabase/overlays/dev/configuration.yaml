@@ -12,3 +12,17 @@ spec:
               value: postgres.curves-postgres-dev.svc.cluster.local
             - name: MB_SITE_URL
               value: https://curves-dev.faberge-eggs.ru
+            - name: MAI_CA_FILE
+              value: /app/certs/russian-trusted.pem
+            - name: CURVES_MAI_JUDGE_ENABLED
+              valueFrom:
+                secretKeyRef:
+                  name: metabase-mai-judge
+                  key: CURVES_MAI_JUDGE_ENABLED
+                  optional: true
+            - name: MAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: metabase-mai-judge
+                  key: MAI_API_KEY
+                  optional: true
