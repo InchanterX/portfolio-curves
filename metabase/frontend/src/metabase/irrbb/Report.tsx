@@ -15,6 +15,7 @@ import {
 
 import { save } from "./Market";
 import { Deal, Picker, formatReportDate, useCards } from "./Portfolio";
+import { portfolioUrl } from "./origin";
 import S from "./PortfolioPage.module.css";
 
 function scenarioLabels(): Record<string, string> {
@@ -94,7 +95,7 @@ export function ReportPage({
 }
 
 function Result({ id }: { id: string }) {
-  const root = "/v1/runs/" + encodeURIComponent(id);
+  const root = portfolioUrl("/v1/runs/" + encodeURIComponent(id));
   const importLabels: Record<string, string> = {
     active: t`импорт завершён`,
     pending: t`идёт импорт`,
@@ -273,7 +274,7 @@ function Trace({
           fail("");
           try {
             const res = await fetch(
-              "/dashboard/deal_tracer.csv?" +
+              portfolioUrl("/dashboard/deal_tracer.csv?") +
                 new URLSearchParams({ run, deal, scenario }),
             );
             if (!res.ok) {

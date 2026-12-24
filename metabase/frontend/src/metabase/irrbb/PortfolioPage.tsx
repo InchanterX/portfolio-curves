@@ -17,6 +17,7 @@ import {
 import { CsvImport } from "./CsvImport";
 import { Market } from "./Market";
 import { Deal, Picker, formatReportDate, title, useCards } from "./Portfolio";
+import { portfolioUrl } from "./origin";
 import S from "./PortfolioPage.module.css";
 import { ReportPage } from "./Report";
 const gib = (bytes: number) =>
@@ -29,7 +30,7 @@ async function api<T>(
   url: string,
   options?: RequestInit,
 ): Promise<T> {
-  const res = await fetch("/dashboard/" + url, options);
+  const res = await fetch(portfolioUrl("/dashboard/" + url), options);
   const data: unknown = await res.json().catch(() => null);
   if (!res.ok || !validate(data)) {
     throw Error(errorMessage(data) || t`Сервис временно недоступен`);

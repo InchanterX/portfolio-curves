@@ -3,6 +3,7 @@ import { t } from "ttag";
 
 import { type Card, type Run, isRecord } from "metabase-types/guards/irrbb";
 
+import { portfolioUrl } from "./origin";
 import S from "./PortfolioPage.module.css";
 
 export function formatReportDate(value: string) {
@@ -146,7 +147,7 @@ export function useCards(pairs: string[][]) {
       for (const [run, ids] of groups) {
         try {
           const res = await fetch(
-            "/dashboard/deals?" +
+            portfolioUrl("/dashboard/deals?") +
               new URLSearchParams({ run, ids: [...ids].join(",") }),
             { signal: controller.signal },
           );

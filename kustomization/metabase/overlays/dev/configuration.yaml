@@ -12,3 +12,5 @@ spec:
               value: postgres.curves-postgres-dev.svc.cluster.local
             - name: MB_SITE_URL
               value: https://curves-dev.faberge-eggs.ru
+            - name: MB_PORTFOLIO_PROXY_ENABLED
+              value: "true"

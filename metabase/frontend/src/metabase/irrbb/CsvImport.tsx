@@ -5,6 +5,7 @@ import { Link } from "metabase/router";
 import { irrbbUrl } from "metabase/urls/irrbb";
 import { isRecord } from "metabase-types/guards/irrbb";
 
+import { portfolioUrl } from "./origin";
 import S from "./PortfolioPage.module.css";
 
 type Result =
@@ -19,7 +20,7 @@ type Result =
     };
 
 async function importCsv(body: FormData): Promise<Result> {
-  const response = await fetch("/api/v1/calculations/import-csv", {
+  const response = await fetch(portfolioUrl("/api/v1/calculations/import-csv"), {
     method: "POST",
     body,
   });

@@ -10,6 +10,8 @@
    [metabase.analytics.api.metaplow-proxy]
    [metabase.analytics.api.proxy]
    [metabase.api-keys.api]
+   [metabase.api-routes.portfolio-proxy :as portfolio.proxy]
+   [metabase.api-routes.portfolio-settings :as portfolio.settings]
    [metabase.api.docs]
    [metabase.api.macros :as api.macros]
    [metabase.api.open-api :as open-api]
@@ -275,6 +277,11 @@
    "/osi"                  {"/ai-context" (+auth 'metabase.osi.ai-context.api)}
    "/permissions"          (+auth 'metabase.permissions-rest.api)
    "/persist"              (+auth 'metabase.model-persistence.api)
+   "/portfolio"            (+auth
+                            (open-api/handler-with-open-api-spec
+                             (fn [request respond _raise]
+                               (respond (portfolio.proxy/handle (portfolio.settings/portfolio-proxy-enabled) request)))
+                             (constantly nil)))
    "/premium-features"     (+auth metabase.premium-features.rest.api/routes)
    "/preview_embed"        (+auth metabase.embedding-rest.api/preview-embedding-routes)
    "/public"               (+public-exceptions (+without-current-user metabase.public-sharing-rest.api/routes))
