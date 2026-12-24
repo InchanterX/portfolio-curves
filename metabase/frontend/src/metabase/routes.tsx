@@ -27,6 +27,7 @@ import {
 import { getDataStudioRoutes } from "metabase/data-studio/routes";
 import { getEmbeddingHubRoutes } from "metabase/embedding-hub/routes";
 import { getRoutes as getExplorationsRoutes } from "metabase/explorations/routes";
+import { irrbbRoutes } from "metabase/irrbb/routes";
 import { getMetabotRoutes } from "metabase/metabot/routes";
 import { getMetricRoutes } from "metabase/metrics/routes";
 import NewModelOptions from "metabase/models/containers/NewModelOptions";
@@ -272,6 +273,7 @@ export const getRoutes = (store: AppStore): RouteObject[] => [
               },
 
               { path: "search", lazy: searchApp },
+              ...irrbbRoutes,
               // Send historical /archive route to trash - can remove in v52
               { path: "archive", element: redirect("../trash") },
               { path: "trash", lazy: trashCollectionLanding },

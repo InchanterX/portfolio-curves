@@ -26,8 +26,10 @@ import {
   PLUGIN_TENANTS,
 } from "metabase/plugins";
 import { useSelector } from "metabase/redux";
+import { useLocation } from "metabase/router";
 import { useSetting, useUserSetting } from "metabase/settings";
 import { ActionIcon, Flex, Icon, Tooltip } from "metabase/ui";
+import { irrbbLinks } from "metabase/urls/irrbb";
 import * as Urls from "metabase/urls";
 import { isSmallScreen } from "metabase/utils/dom";
 import type { Collection } from "metabase-types/api";
@@ -72,6 +74,7 @@ export function MainNavbarView({
     "expand-collections-in-nav",
   );
 
+  const { pathname, search } = useLocation();
   const isAtHomepageDashboard = useIsAtHomepageDashboard();
   const canWriteToCollections = useSelector(getUserCanWriteToCollections);
   const currentUser = useSelector(getUser);
@@ -158,6 +161,19 @@ export function MainNavbarView({
             >
               {t`Home`}
             </SidebarLink>
+            {irrbbLinks(pathname, search).map(
+              ({ view, label, icon, url, selected }) => (
+                <SidebarLink
+                  key={view}
+                  icon={icon}
+                  url={url}
+                  isSelected={selected}
+                  onClick={onItemSelect}
+                >
+                  {label}
+                </SidebarLink>
+              ),
+            )}
           </SidebarSection>
 
           {/* Tenant users don't see the section about "External collections" */}
