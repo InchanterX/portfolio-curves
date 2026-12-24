@@ -304,6 +304,12 @@
                             :external-id      external-id
                             :error            (ex-message e)})))))))))
 
+(defn- check-question!
+  [question]
+  (when (and (scope-guard/enabled?) (not (scope-guard/question-allowed? question)))
+    (throw (ex-info (tru "Вопрос отклонён проверкой IRRBB. Задайте вопрос о кривых или процентном риске.")
+                    {:status-code 422}))))
+
 (defn streaming-request
   "Handles an incoming request, making all required tool invocation, LLM call loops, etc.
 
@@ -327,11 +333,19 @@
         hostname   (analytics.core/extract-hostname (:origin request-info))
         pii-info   (analytics.core/pii-fields-from request-info)]
     (check-conversation-access! conversation_id)
+    (when-not retry_message_id
+      (check-question! (:content message)))
     (let [out-of-sync! (make-out-of-sync-fn conversation_id parent_message_id retry_message_id)
-          {:keys [messages message-ids turn]}
+          {:keys [messages message-ids turn question]}
           (metabot.persistence/with-conversation-lock conversation_id
             (let [messages (metabot.persistence/live-messages conversation_id)
                   {:keys [action message-ids]} (check-turn! messages parent_message_id retry_message_id out-of-sync!)
+                  question (if (= action :retry)
+                             (let [original (u/seek #(= retry_message_id (:external_id %)) (rseq messages))
+                                   content  (metabot.persistence/message-text original)]
+                               (check-question! content)
+                               (assoc message :content content))
+                             message)
                   turn     (try
                              (if (= action :retry)
                                (metabot.persistence/retry-turn! conversation_id profile-id retry_message_id
@@ -347,14 +361,14 @@
                                (if (external-id-conflict? e)
                                  (out-of-sync! :external-id-taken e)
                                  (throw e))))]
-              {:messages messages :message-ids message-ids :turn turn}))
+              {:messages messages :message-ids message-ids :turn turn :question question}))
           {:keys [assistant-msg-id assistant-external-id user-external-id]} turn
           deleted?  (set message-ids)
           live      (remove #(deleted? (:id %)) messages)
           history   (metabot.persistence/history live)
           state     (metabot.persistence/conversation-state live)
           first-msg (or (:content (metabot.persistence/first-non-forked-user-message live))
-                        (:content message))
+                        (:content question))
           title-job (conversation-title/ensure-title!
                      conversation_id
                      (metabot.usage/valid-usage-profile-id profile-id)
@@ -363,7 +377,7 @@
       (native-agent-streaming-request
        {:metabot          metabot
         :profile-id       profile-id
-        :message          message
+        :message          question
         :context          context
         :history          history
         :conversation-id  conversation_id

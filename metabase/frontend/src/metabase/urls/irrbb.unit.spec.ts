@@ -1,7 +1,7 @@
 import { irrbbLinks, irrbbUrl } from "./irrbb";
 
 describe("IRRBB navigation", () => {
-  it("keeps the original order and carries a run only to tables and report", () => {
+  it("keeps the original order and carries a run to result pages", () => {
     expect(
       irrbbLinks("/irrbb/report", "?run=abc&deal=12").map(({ url }) => url),
     ).toEqual([
@@ -9,7 +9,7 @@ describe("IRRBB navigation", () => {
       "/irrbb/history",
       "/irrbb/tables?run=abc",
       "/irrbb/report?run=abc",
-      "/irrbb/factor-analysis",
+      "/irrbb/factor-analysis?run=abc",
     ]);
   });
   it("ignores query parameters from other Metabase pages", () => {

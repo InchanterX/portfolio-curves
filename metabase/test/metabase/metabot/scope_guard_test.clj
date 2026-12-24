@@ -20,3 +20,14 @@
     (testing "Do not release a chart when there is no answer to classify"
       (with-redefs-fn {judge (fn [& _] (throw (ex-info "Unexpected call" {})))}
         #(is (= [:text] (mapv :type (into [] (scope-guard/guard-xf "Вопрос") [(last answer)]))))))))
+
+(deftest question-check-preserves-the-original-text-test
+  (let [question "Как изменится кривая при шоке +75 б.п.?"
+        judge (ns-resolve 'metabase.metabot.scope-guard 'approved?)]
+    (with-redefs-fn {judge (fn [_ evidence]
+                             (is (= {:question question} evidence))
+                             true)}
+      #(is (scope-guard/question-allowed? question)))
+    (with-redefs-fn {judge (constantly false)}
+      #(is (not (scope-guard/question-allowed? question))))
+    (is (not (scope-guard/question-allowed? "")))))

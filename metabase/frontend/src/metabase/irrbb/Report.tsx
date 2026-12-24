@@ -16,6 +16,7 @@ import {
 import { save } from "./Market";
 import { Deal, Picker, formatReportDate, useCards } from "./Portfolio";
 import S from "./PortfolioPage.module.css";
+import { RunFactorSummary } from "./RunFactorSummary";
 
 function scenarioLabels(): Record<string, string> {
   return {
@@ -240,6 +241,10 @@ function Result({ id }: { id: string }) {
           </table>
         </div>
       </section>
+      <RunFactorSummary report={report} />
+      <Link to={irrbbUrl("factor-analysis", id)}>
+        {t`Открыть в факторном анализе →`}
+      </Link>
       <Details
         key={revision}
         root={root}

@@ -14,7 +14,10 @@ export type IrrbbView = (typeof IRRBB_PAGES)[number]["view"];
 
 export function irrbbUrl(view: IrrbbView, run?: string, deal?: string) {
   const params = new URLSearchParams();
-  if (run && (view === "tables" || view === "report")) {
+  if (
+    run &&
+    (view === "tables" || view === "report" || view === "factor-analysis")
+  ) {
     params.set("run", run);
     if (view === "report" && deal) {
       params.set("deal", deal);

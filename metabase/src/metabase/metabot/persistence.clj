@@ -519,7 +519,8 @@
            :tool_call_id toolCallId
            :content      content}])))))
 
-(defn- message-text
+(defn message-text
+  "Join the text parts of a persisted message."
   [{:keys [data]}]
   (->> data
        (filter schema.v2/text-part?)

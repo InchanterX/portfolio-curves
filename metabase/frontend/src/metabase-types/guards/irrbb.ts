@@ -103,7 +103,13 @@ export function isReport(value: unknown): value is Report {
     Number.isFinite(value.summary.rows) &&
     Array.isArray(value.summary.totals) &&
     value.summary.totals.every(
-      (row: unknown) => isRecord(row) && typeof row.delta === "string",
+      (row: unknown) =>
+        isRecord(row) &&
+        typeof row.currency === "string" &&
+        typeof row.scenario === "string" &&
+        typeof row.bucket === "string" &&
+        typeof row.npv === "string" &&
+        typeof row.delta === "string",
     )
   );
 }

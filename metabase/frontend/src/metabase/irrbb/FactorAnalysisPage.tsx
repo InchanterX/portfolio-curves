@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { t } from "ttag";
 
+import { useSearchParams } from "metabase/router";
+import {
+  type Report as CalculatorReport,
+  isReport,
+} from "metabase-types/guards/irrbb";
+
 import S from "./PortfolioPage.module.css";
+import { RunFactorSummary } from "./RunFactorSummary";
 
 type Report = {
   html: string;
@@ -90,7 +97,59 @@ function displayMoney(value: number | null) {
   return value === null ? "—" : money.format(value);
 }
 
+function CalculatorResult({ runId }: { runId: string }) {
+  const [result, setResult] = useState<CalculatorReport>();
+  const [message, setMessage] = useState(t`Загружаем результат команды 1…`);
+  useEffect(() => {
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    let attempts = 0;
+    async function load() {
+      try {
+        const response = await fetch(
+          "/v1/runs/" + encodeURIComponent(runId) + "/summary",
+          { signal: controller.signal },
+        );
+        if (controller.signal.aborted) {
+          return;
+        }
+        if (response.status === 202 && ++attempts < 120) {
+          setMessage(t`Расчёт ещё выполняется. Данные появятся автоматически.`);
+          timer = setTimeout(load, 2000);
+          return;
+        }
+        const data: unknown = await response.json();
+        if (!response.ok || response.status === 202 || !isReport(data)) {
+          throw new Error();
+        }
+        if (!controller.signal.aborted) {
+          setResult(data);
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setMessage(
+            t`Результат недоступен. Проверьте статус запуска в истории расчётов.`,
+          );
+        }
+      }
+    }
+    void load();
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [runId]);
+
+  return result ? (
+    <RunFactorSummary report={result} />
+  ) : (
+    <p role="status">{message}</p>
+  );
+}
+
 export function FactorAnalysisPage() {
+  const [params] = useSearchParams();
+  const runId = params.get("run");
   const [file, setFile] = useState<File>();
   const [csv, setCsv] = useState<File>();
   const [config, setConfig] = useState<File>();
@@ -203,6 +262,7 @@ export function FactorAnalysisPage() {
   return (
     <main className={S.page}>
       <h1>{t`Факторный анализ`}</h1>
+      {runId && <CalculatorResult key={runId} runId={runId} />}
       <p>{t`Сравнение PV будущих потоков между двумя датами. Это не расчёт Economic Capital.`}</p>
       <p>{t`Загрузите JSON с двумя срезами сделок и платежей команды №1. Кривые на эти даты будут взяты из общей витрины команды №2.`}</p>
       <button type="button" disabled={busy} onClick={() => run("demo")}>
