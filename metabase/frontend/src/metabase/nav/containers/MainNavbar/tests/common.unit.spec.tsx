@@ -38,12 +38,13 @@ describe("nav > containers > MainNavbar", () => {
     const home = screen.getByRole("link", { name: /Home/i });
     const first = links.indexOf(home) + 1;
     expect(
-      links.slice(first, first + 4).map((link) => link.getAttribute("href")),
+      links.slice(first, first + 5).map((link) => link.getAttribute("href")),
     ).toEqual([
       "/irrbb/calculate",
       "/irrbb/history",
       "/irrbb/tables",
       "/irrbb/report",
+      "/irrbb/factor-analysis",
     ]);
   });
 

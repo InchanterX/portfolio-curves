@@ -24,6 +24,14 @@ function setup({ view }: SetupOpts) {
 }
 
 describe("Portfolio pages", () => {
+  it("opens the factor dashboard independently of the runs API", async () => {
+    setup({ view: "factor-analysis" });
+    const frame = await screen.findByTitle("Факторный анализ");
+    expect(frame).toHaveAttribute("src", "/app/assets/factor-analysis/index.html");
+    expect(frame).toHaveAttribute("sandbox", "allow-scripts allow-downloads");
+    expect(fetchMock.callHistory.calls("path:/dashboard/runs")).toHaveLength(0);
+  });
+
   it("opens the generated portfolio report", async () => {
     setup({ view: "calculate" });
     expect(

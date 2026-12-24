@@ -9,6 +9,7 @@ describe("IRRBB navigation", () => {
       "/irrbb/history",
       "/irrbb/tables?run=abc",
       "/irrbb/report?run=abc",
+      "/irrbb/factor-analysis",
     ]);
   });
   it("ignores query parameters from other Metabase pages", () => {
@@ -30,6 +31,7 @@ it("keeps the original Russian labels and highlights the selected section", () =
     "История",
     "Таблицы",
     "Отчёт",
+    "Факторный анализ",
   ]);
   expect(links.filter((link) => link.selected).map((link) => link.url)).toEqual(
     ["/irrbb/tables?run=abc"],

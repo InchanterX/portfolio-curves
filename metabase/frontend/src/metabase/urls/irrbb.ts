@@ -7,6 +7,7 @@ export const IRRBB_PAGES = [
   { view: "history", label: "История", icon: "history" },
   { view: "tables", label: "Таблицы", icon: "table" },
   { view: "report", label: "Отчёт", icon: "document" },
+  { view: "factor-analysis", label: "Факторный анализ", icon: "bar" },
 ] as const;
 
 export type IrrbbView = (typeof IRRBB_PAGES)[number]["view"];
