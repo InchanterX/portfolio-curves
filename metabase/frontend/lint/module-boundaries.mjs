@@ -410,6 +410,7 @@ const elements = [
     enforcePublicApi: true,
   }),
   createElement({ type: "feature", name: "reference" }),
+  createElement({ type: "feature", name: "irrbb" }),
   createElement({ type: "feature", name: "search" }),
 
   // app

@@ -32,6 +32,21 @@ describe("nav > containers > MainNavbar", () => {
     jest.restoreAllMocks();
   });
 
+  it("shows portfolio links in order immediately after Home", async () => {
+    await setup();
+    const links = screen.getAllByRole("link");
+    const home = screen.getByRole("link", { name: /Home/i });
+    const first = links.indexOf(home) + 1;
+    expect(
+      links.slice(first, first + 4).map((link) => link.getAttribute("href")),
+    ).toEqual([
+      "/irrbb/calculate",
+      "/irrbb/history",
+      "/irrbb/tables",
+      "/irrbb/report",
+    ]);
+  });
+
   describe("homepage link", () => {
     it("should render", async () => {
       await setup();
