@@ -44,6 +44,7 @@ describe("nav > containers > MainNavbar", () => {
       "/irrbb/history",
       "/irrbb/tables",
       "/irrbb/report",
+      "/irrbb/factor-analysis",
     ]);
   });
 

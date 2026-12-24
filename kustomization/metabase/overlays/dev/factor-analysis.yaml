@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: metabase
+spec:
+  template:
+    spec:
+      containers:
+        - name: factor-analysis
+          image: registry.faberge-eggs.ru/curves/factor-analysis
+          env:
+            - name: DATABASE_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: factor-analysis-db
+                  key: DATABASE_DSN
+                  optional: true
+            - name: TMPDIR
+              value: /work
+          volumeMounts:
+            - name: factor-analysis-work
+              mountPath: /work
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: '1'
+              memory: 768Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+      volumes:
+        - name: factor-analysis-work
+          emptyDir:
+            medium: Memory
+            sizeLimit: 256Mi

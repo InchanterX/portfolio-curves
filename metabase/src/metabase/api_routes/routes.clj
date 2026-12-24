@@ -25,6 +25,7 @@
    [metabase.comments.api]
    [metabase.config.core :as config]
    [metabase.curves.rest.api]
+   [metabase.curves.rest.factor-analysis]
    [metabase.dashboards-rest.api]
    [metabase.data-studio.api]
    [metabase.documents.api]
@@ -101,6 +102,7 @@
          metabase.collections-rest.api/keep-me
          metabase.dashboards-rest.api/keep-me
          metabase.curves.rest.api/keep-me
+         metabase.curves.rest.factor-analysis/keep-me
          metabase.data-studio.api/keep-me
          metabase.documents.api/keep-me
          metabase.eid-translation.api/keep-me
@@ -248,6 +250,7 @@
    "/embedding-sdk"        (+auth metabase.embedding-rest.api/sdk-routes)
    "/eval-trace"           (metabase.ai-tracing.api/+eval-capture-enabled metabase.ai-tracing.api/routes)
    "/exploration"          (+auth metabase.explorations.api/routes)
+   "/factor-analysis"      (+auth 'metabase.curves.rest.factor-analysis)
    "/field"                (+auth metabase.warehouse-schema-rest.api/field-routes)
    "/frontend-errors"      metabase.frontend-errors.api/routes
    "/geojson"              'metabase.geojson.rest.api

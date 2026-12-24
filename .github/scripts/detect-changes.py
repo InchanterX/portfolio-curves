@@ -17,6 +17,7 @@ COMPONENTS = {
     "metabase-provision": "metabase_provision",
 }
 SHARED = [".github/scripts/detect-changes.py", ".github/workflows/cicd.yml"]
+EXTRA_CONTEXTS = {"metabase": ["factor-analysis"]}
 
 
 def git(*args):
@@ -50,7 +51,7 @@ def select(event, revision, base="", requested="auto"):
                 if git("merge-base", "--is-ancestor", candidate, revision).returncode == 0:
                     previous = candidate
         if requested == "auto" and previous:
-            diff = git("diff", "--quiet", previous, revision, "--", context, *SHARED)
+            diff = git("diff", "--quiet", previous, revision, "--", context, *EXTRA_CONTEXTS.get(name, []), *SHARED)
             if diff.returncode == 0:
                 continue
             if diff.returncode != 1:
