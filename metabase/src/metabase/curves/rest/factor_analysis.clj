@@ -23,7 +23,7 @@
 (api.macros/defendpoint :post "/report"
   "Run PV attribution on the demo or two uploaded snapshots. Restricted to administrators pending a dedicated IRRBB role."
   [_route-params _query-params body :- [:map {:closed true}
-                                        [:mode [:enum "demo" "postgres"]]
+                                        [:mode [:enum "demo" "postgres" "metric-demo" "metric-csv"]]
                                         [:dataset {:optional true} :map]]]
   (api/check-superuser)
   (let [payload (.getBytes ^String (json/encode body) StandardCharsets/UTF_8)

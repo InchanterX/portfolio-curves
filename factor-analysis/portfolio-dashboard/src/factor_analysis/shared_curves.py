@@ -7,7 +7,8 @@ from collections import defaultdict
 from pathlib import Path
 
 from .portfolio_dashboard import render_portfolio
-from .portfolio_data import TEAM_CONVENTION, check, demo_raw, iso, rebuild_schedule, validate
+from .team_snapshots import load_team_archive
+from .portfolio_data import TEAM_CONVENTION, check, dataset_payload, demo_raw, iso, rebuild_schedule, validate
 
 BASE_QUERY = """
 SELECT DISTINCT curve_date, curve_id, revision, curve_run_id, tenor_years, base_rate_pct
@@ -69,9 +70,21 @@ def main():
     parser.add_argument("--out", type=Path, default=Path("output/shared"))
     parser.add_argument("--seed", type=int, default=2412, help="Seed альтернативных синтетических срезов")
     parser.add_argument("--postgres", action="store_true", help="Загрузить кривые через DATABASE_DSN")
+    parser.add_argument("--control-archive", type=Path, help="ZIP контрольных прогонов команды 1")
+    parser.add_argument("--export-dataset", type=Path, help="Создать новый JSON для загрузки в Metabase")
     args = parser.parse_args()
     try:
-        raw = json.loads(args.dataset.read_text(encoding="utf-8-sig")) if args.dataset else alternative_demo(args.seed)
+        if args.control_archive:
+            if args.dataset:
+                parser.error("Выберите либо --dataset, либо --control-archive")
+            specs = [(day, "compose_" + side, f"base_curve_RUB_{day}.csv")
+                     for side, day in (("A", "2026-11-20"), ("B", "2026-12-09"))]
+            raw = dataset_payload(load_team_archive(args.control_archive, specs, "synthetic-control",
+                                                    "compose_two_dates.json"))
+        elif args.dataset:
+            raw = json.loads(args.dataset.read_text(encoding="utf-8-sig"))
+        else:
+            raw = alternative_demo(args.seed)
         if args.dataset and args.dataset.resolve().parent == args.out.resolve():
             parser.error("Выберите отдельную папку вывода")
         if args.postgres:
@@ -90,6 +103,11 @@ def main():
         else:
             dataset = validate(raw, "Срезы портфеля")
         print(render_portfolio(args.out, dataset).resolve())
+        if args.export_dataset:
+            args.export_dataset.parent.mkdir(parents=True, exist_ok=True)
+            with args.export_dataset.open("x", encoding="utf-8") as file:
+                json.dump(dataset_payload(dataset), file, ensure_ascii=False, allow_nan=False)
+            print(f"JSON для Metabase: {args.export_dataset.resolve()}")
     except (OSError, ValueError, ImportError, KeyError, TypeError) as error:
         parser.error(str(error))
 

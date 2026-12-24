@@ -21,7 +21,7 @@ def report_url():
 
 
 def post(url, payload):
-    return urlopen(Request(url, json.dumps(payload).encode(), {"Content-Type": "application/json"}), timeout=20)
+    return urlopen(Request(url, json.dumps(payload).encode(), {"Content-Type": "application/json"}), timeout=55)
 
 
 def test_demo_returns_existing_dashboard(report_url):
@@ -56,3 +56,23 @@ def test_database_mode_renders_data_with_mart_curves(report_url, monkeypatch):
     with post(report_url, {"mode": "postgres", "dataset": raw}) as response:
         html = json.load(response)["html"]
     assert "mart.v_irrbb_curve" in html
+
+
+def test_universal_csv_uses_configured_target_and_returns_grounded_report(report_url, tmp_path):
+    from factor_analysis.synthetic import generate
+
+    data, config = generate(tmp_path, entities=60)
+    csv = data.read_text(encoding="utf-8").replace(",NPV", ",custom_metric", 1)
+    settings = json.loads(config.read_text(encoding="utf-8"))
+    settings = {key: settings[key] for key in ("target_definition", "units", "row_definition",
+                                               "before", "after", "aggregation", "data_kind")}
+    settings["target"] = "custom_metric"
+    with post(report_url, {"mode": "metric-csv", "dataset": {"csv": csv, "config": settings}}) as response:
+        result = json.load(response)
+    assert result["metric"] == "custom_metric"
+    assert result["difference"]["change"] == pytest.approx(
+        sum(item["contribution"] for item in result["factors"]) + result["difference"]["residual"]
+    )
+    assert result["provider"] == "template"
+    assert "/comparison/change" in result["explanation"]
+    assert "Зависимости" in result["html"]

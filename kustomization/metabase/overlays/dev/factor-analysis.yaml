@@ -15,6 +15,12 @@ spec:
                   name: factor-analysis-db
                   key: DATABASE_DSN
                   optional: true
+            - name: MAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: metabase-mai-judge
+                  key: MAI_API_KEY
+                  optional: true
             - name: TMPDIR
               value: /work
           volumeMounts:

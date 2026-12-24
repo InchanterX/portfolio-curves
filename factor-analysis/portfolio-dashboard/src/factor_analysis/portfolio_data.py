@@ -28,6 +28,19 @@ class Dataset:
         return list(self.manifest["valuation_dates"])
 
 
+def dataset_payload(dataset):
+    """Serialize a validated dataset for upload or replay."""
+    return {
+        "manifest": {**dataset.manifest, "valuation_dates": [
+            {"as_of": str(day), "complete": complete}
+            for day, complete in dataset.manifest["valuation_dates"].items()
+        ]},
+        "deals": [deal for group in dataset.deals.values() for deal in group.values()],
+        "flows": [flow for group in dataset.flows.values() for flow in group],
+        "curves": list(dataset.curves.values()),
+    }
+
+
 def check(condition, location, message):
     if not condition:
         raise ValueError(f"{location}: {message}")

@@ -8,9 +8,9 @@ type Report = {
   comparison: {
     date_a: string;
     date_b: string;
-    pv_a: number;
-    pv_b: number;
-    delta: number;
+    pv_a: number | null;
+    pv_b: number | null;
+    delta: number | null;
     complete: boolean;
     explanation: string;
     ranking: { factor: string; amount: number }[];
@@ -25,14 +25,76 @@ type Report = {
   }[];
 };
 
+type Mode = "demo" | "postgres" | "metric-demo" | "metric-csv";
+
+type MetricReport = {
+  html: string;
+  metric: string;
+  units: string;
+  difference: { change: number; residual: number };
+  reliability: string;
+  explanation: string;
+  provider: string;
+  validation: string;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isMetricReport(value: unknown): value is MetricReport {
+  return (
+    isRecord(value) &&
+    typeof value.html === "string" &&
+    typeof value.metric === "string" &&
+    typeof value.units === "string" &&
+    typeof value.reliability === "string" &&
+    typeof value.explanation === "string" &&
+    typeof value.provider === "string" &&
+    typeof value.validation === "string" &&
+    isRecord(value.difference) &&
+    typeof value.difference.change === "number" &&
+    typeof value.difference.residual === "number"
+  );
+}
+
+function isPortfolioReport(value: unknown): value is Report {
+  return (
+    isRecord(value) &&
+    typeof value.html === "string" &&
+    isRecord(value.comparison) &&
+    typeof value.comparison.date_a === "string" &&
+    typeof value.comparison.date_b === "string" &&
+    (typeof value.comparison.pv_a === "number" ||
+      value.comparison.pv_a === null) &&
+    (typeof value.comparison.pv_b === "number" ||
+      value.comparison.pv_b === null) &&
+    (typeof value.comparison.delta === "number" ||
+      value.comparison.delta === null) &&
+    Array.isArray(value.comparison.ranking) &&
+    Array.isArray(value.comparison.deals) &&
+    Array.isArray(value.comparison.warnings) &&
+    Array.isArray(value.shifts) &&
+    isRecord(value.history) &&
+    typeof value.history.status === "string"
+  );
+}
+
 const MAX_FILE = 2 * 1024 * 1024;
 const money = new Intl.NumberFormat("ru-RU", {
   style: "currency",
   currency: "RUB",
 });
 
+function displayMoney(value: number | null) {
+  return value === null ? "—" : money.format(value);
+}
+
 export function FactorAnalysisPage() {
   const [file, setFile] = useState<File>();
+  const [csv, setCsv] = useState<File>();
+  const [config, setConfig] = useState<File>();
+  const [metric, setMetric] = useState<MetricReport>();
   const [report, setReport] = useState<Report>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -40,7 +102,7 @@ export function FactorAnalysisPage() {
 
   useEffect(() => () => active.current?.abort(), []);
 
-  async function run(mode: "demo" | "postgres") {
+  async function run(mode: Mode) {
     if (active.current) {
       return;
     }
@@ -49,6 +111,7 @@ export function FactorAnalysisPage() {
     setBusy(true);
     setError("");
     setReport(undefined);
+    setMetric(undefined);
     try {
       let dataset: unknown;
       if (mode === "postgres") {
@@ -64,6 +127,23 @@ export function FactorAnalysisPage() {
           throw new Error(t`JSON должен содержать объект с двумя срезами.`);
         }
       }
+      if (mode === "metric-csv") {
+        if (!csv || !config || csv.size + config.size > MAX_FILE) {
+          throw new Error(
+            t`Выберите CSV и настройки JSON общим размером до 2 МБ.`,
+          );
+        }
+        let settings: unknown;
+        try {
+          settings = JSON.parse((await config.text()).replace(/^\uFEFF/, ""));
+        } catch {
+          throw new Error(t`Не удалось прочитать настройки JSON.`);
+        }
+        if (!isRecord(settings)) {
+          throw new Error(t`Настройки должны быть объектом JSON.`);
+        }
+        dataset = { csv: await csv.text(), config: settings };
+      }
       const response = await fetch("/api/factor-analysis/report", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -73,26 +153,21 @@ export function FactorAnalysisPage() {
       if (response.status === 403) {
         throw new Error(t`Для запуска нужен доступ администратора Metabase.`);
       }
-      const result = await response.json();
+      const result: unknown = await response.json();
       if (!response.ok) {
         throw new Error(
-          typeof result?.message === "string"
+          isRecord(result) && typeof result.message === "string"
             ? result.message
             : t`Не удалось построить отчёт.`,
         );
       }
-      if (
-        typeof result?.html !== "string" ||
-        !Number.isFinite(result.comparison?.delta) ||
-        !Array.isArray(result.comparison?.ranking) ||
-        !Array.isArray(result.comparison?.deals) ||
-        !Array.isArray(result.comparison?.warnings) ||
-        !Array.isArray(result.shifts) ||
-        !result.history?.status
-      ) {
+      if (isMetricReport(result)) {
+        setMetric(result);
+      } else if (isPortfolioReport(result)) {
+        setReport(result);
+      } else {
         throw new Error(t`Сервис вернул неполный отчёт.`);
       }
-      setReport(result);
     } catch (reason) {
       if (!request.signal.aborted) {
         setError(reason instanceof Error ? reason.message : t`Ошибка запроса.`);
@@ -151,16 +226,82 @@ export function FactorAnalysisPage() {
       </button>
       {busy && <p role="status">{t`Выполняется расчёт…`}</p>}
       {error && <p role="alert">{error}</p>}
+      <section>
+        <h2>{t`Универсальный анализ метрики`}</h2>
+        <p>{t`Загрузите историю метрики по объектам и настройте две даты сравнения в JSON. Для обучения нужны более ранние периоды. В полном отчёте доступны вклады, нелинейности и взаимодействия.`}</p>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => run("metric-demo")}
+        >
+          {t`Открыть демо NPV`}
+        </button>{" "}
+        <label>
+          {t`История (CSV)`}{" "}
+          <input
+            type="file"
+            accept=".csv,text/csv"
+            disabled={busy}
+            onChange={(event) => setCsv(event.currentTarget.files?.[0])}
+          />
+        </label>{" "}
+        <label>
+          {t`Настройки (JSON)`}{" "}
+          <input
+            type="file"
+            accept=".json,application/json"
+            disabled={busy}
+            onChange={(event) => setConfig(event.currentTarget.files?.[0])}
+          />
+        </label>{" "}
+        <button
+          type="button"
+          disabled={busy || !csv || !config}
+          onClick={() => run("metric-csv")}
+        >
+          {t`Проанализировать CSV`}
+        </button>
+      </section>
+      {metric && (
+        <section>
+          <h2>{metric.metric}</h2>
+          <p>
+            {t`Изменение`} {metric.difference.change.toFixed(2)} {metric.units}
+          </p>
+          <p>
+            {t`Необъяснённый остаток`} {metric.difference.residual.toFixed(2)}{" "}
+            {metric.units}
+          </p>
+          <p>
+            {metric.reliability === "limited"
+              ? t`Ограниченная надёжность. Подробности в отчёте.`
+              : t`Диагностические проверки пройдены.`}
+          </p>
+          <details open>
+            <summary>
+              {metric.provider === "mai" && metric.validation === "accepted"
+                ? t`Объяснение с LLM МАИ`
+                : t`Объяснение по расчётным фактам`}
+            </summary>
+            {metric.explanation.split("\n\n").map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+          </details>
+          <button type="button" onClick={() => download(metric.html)}>
+            {t`Скачать отчёт по метрике`}
+          </button>
+        </section>
+      )}
       {comparison && report && (
         <section>
           <h2>{t`Сравнение дат`}</h2>
           <p>
-            {comparison.date_a}: {money.format(comparison.pv_a)} →{" "}
-            {comparison.date_b}: {money.format(comparison.pv_b)}
+            {comparison.date_a}: {displayMoney(comparison.pv_a)} →{" "}
+            {comparison.date_b}: {displayMoney(comparison.pv_b)}
           </p>
           <p>
             <strong>
-              {t`Изменение PV`}: {money.format(comparison.delta)}
+              {t`Изменение PV`}: {displayMoney(comparison.delta)}
             </strong>
           </p>
           <p>{comparison.explanation}</p>
@@ -200,6 +341,7 @@ export function FactorAnalysisPage() {
             <section key={date}>
               <h3>{date}</h3>
               {!complete && <p>{t`Неполное покрытие сделок.`}</p>}
+              {!values.length && <p>{t`Нет доступных сценариев.`}</p>}
               <table>
                 <thead>
                   <tr>
