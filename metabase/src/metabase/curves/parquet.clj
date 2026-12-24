@@ -40,14 +40,14 @@
     (defaultBlockSize [_] 0)))
 
 (defn rows->parquet-bytes
-  "Encode `rows` (maps with :bucket_id :tenor_years :scenario_code :df) as a Snappy-compressed Parquet file and
-  return its bytes."
+  "Encode `rows` (maps with :bucket_id :tenor_years :scenario_code :df) as a gzip-compressed Parquet file and
+  return its bytes. GZIP is pure-JVM; Snappy needs a glibc native library that Alpine runner images lack."
   ^bytes [rows]
   (let [out (ByteArrayOutputStream.)]
     (with-open [writer (-> (AvroParquetWriter/builder (->output-file out))
                            (.withSchema row-schema)
                            (.withConf (Configuration.))
-                           (.withCompressionCodec CompressionCodecName/SNAPPY)
+                           (.withCompressionCodec CompressionCodecName/GZIP)
                            (.build))]
       (doseq [{:keys [bucket_id tenor_years scenario_code df]} rows]
         (let [record (GenericData$Record. row-schema)]
