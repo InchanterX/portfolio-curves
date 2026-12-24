@@ -826,7 +826,7 @@
            driver
            settings
            util}
-   :model-imports #{:model/Database}}
+   :model-imports #{:model/Database :model/Table}}
 
   curves.rest
   {:api  #{metabase.curves.rest.api}
