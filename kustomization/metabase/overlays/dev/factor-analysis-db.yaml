@@ -1,0 +1,14 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: factor-analysis-db
+  namespace: curves-metabase-dev
+spec:
+  encryptedData:
+    DATABASE_DSN: AgABiVbnwi/tyuBm/kuErEH2zrB0aygZrP73kCzjIz5rMGHU347PmRAYUdYMgZHGvFP6b5GaSbGC1GdI5E2PbGAxtOQkj8t9bWubP5nCAMCm8U5T54IA9cDGbUjQDGEG5dbGguseZMMTfdol46DyFMyRifzOLkG1iFs217WnirEXWtkJyZwiMZ7fuAWnMzWZfxBMCvpBwq3QtJoOO2bVlGUWhck+1iXGbqtBZhvQ0ISYnQ8zsLZ+wXLbS9z7gqvXhbUOmT4uGwMlfdw9ENaBRQAD4xjzvfQKY/d/nr8El7zIG7SMWXqQwJ+j2VAGWhfkicLmku57wjP2L3O7LxNWr+vP5Ku7Ug2gpLpyg0pYUEAVxDgewqNUDCN5V4VWPYCzf482mgandQlb2gLbaat+d6sxjw4gWI3WDJJNOVGkud296hK6u5nASFavEvy3PNKLcOk1tw9hRVQQbV+9GtATta6tLuZpwuBC2q7jyZ5VXoodyNOiCe0CgRpDv10u/wqA6XRmHoqGr/elMCndDtXIhUQKH5eY0mT6AVDUg8oTbx4aGEjvtde9FznjcJEGNEeo6NdyaS1s8wHrN/MvLYTqvR/Mm5MNsOfA6c0k4SEN7irrEK9m3zQc9/jTYnIbA+NXvVrhdTKmXZHrmogi2JXlOTMBCGEBqA2DnIHOGLk6jS77tNNqYSCcmZcYaSAkM90vLzwL3RqqCHeaGrOWaZtCFDPl4krqyP/d9ZndcPboVwXjOTAQu09rOfg0a1qeUHvNSg4FMpM8JPo+FvkDyH0r3KHtqduyuIMJwDpLY/8ZvvbB13bk1gDFcRz9Np2oDUSepfNTTFt7O6/PuHaG+mKSr4YpTzq6R3Q=
+  template:
+    metadata:
+      name: factor-analysis-db
+      namespace: curves-metabase-dev
+    type: Opaque
