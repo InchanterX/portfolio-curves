@@ -7,13 +7,17 @@ export const IRRBB_PAGES = [
   { view: "history", label: "История", icon: "history" },
   { view: "tables", label: "Таблицы", icon: "table" },
   { view: "report", label: "Отчёт", icon: "document" },
+  { view: "factor-analysis", label: "Факторный анализ", icon: "table" },
 ] as const;
 
 export type IrrbbView = (typeof IRRBB_PAGES)[number]["view"];
 
 export function irrbbUrl(view: IrrbbView, run?: string, deal?: string) {
   const params = new URLSearchParams();
-  if (run && (view === "tables" || view === "report")) {
+  if (
+    run &&
+    (view === "tables" || view === "report" || view === "factor-analysis")
+  ) {
     params.set("run", run);
     if (view === "report" && deal) {
       params.set("deal", deal);

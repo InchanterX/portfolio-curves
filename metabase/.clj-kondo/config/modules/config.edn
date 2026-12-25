@@ -829,7 +829,8 @@
    :model-imports #{:model/Database :model/Table}}
 
   curves.rest
-  {:api  #{metabase.curves.rest.api}
+  {:api  #{metabase.curves.rest.api
+           metabase.curves.rest.factor-analysis}
    :uses #{api
            curves
            util}}

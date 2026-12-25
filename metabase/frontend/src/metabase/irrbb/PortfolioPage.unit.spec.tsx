@@ -33,6 +33,9 @@ describe("Portfolio pages", () => {
       screen.getByRole("button", { name: /Запустить расчёт/ }),
     );
     expect(await screen.findByText("Стоимость портфеля")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Открыть в факторном анализе/ }),
+    ).toHaveAttribute("href", "/irrbb/factor-analysis?run=abc");
   });
   it("links history to tables and a specific deal in the report", async () => {
     setup({ view: "history" });

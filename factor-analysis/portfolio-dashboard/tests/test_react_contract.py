@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from factor_analysis import web_report
 
-FIXTURE = (Path(__file__).resolve().parents[2] / "portfolio-curves/metabase/frontend/test/__support__"
+FIXTURE = (Path(__file__).resolve().parents[3] / "metabase/frontend/test/__support__"
            / "server-mocks/factor-report.json")
 
 
