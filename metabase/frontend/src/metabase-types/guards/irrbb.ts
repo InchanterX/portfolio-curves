@@ -83,8 +83,20 @@ export function isCurves(value: unknown): value is Curves {
   return (
     isRecord(value) &&
     isRecord(value.market) &&
+    typeof value.market.report_date === "string" &&
+    typeof value.market.source === "string" &&
     Array.isArray(value.market.zcyc_percent) &&
+    value.market.zcyc_percent.every(
+      (point: unknown) =>
+        Array.isArray(point) &&
+        point.length === 2 &&
+        Number.isFinite(point[0]) &&
+        Number.isFinite(point[1]),
+    ) &&
     isRecord(value.market.stress_pp) &&
+    Number.isFinite(value.market.stress_pp.parallel) &&
+    Number.isFinite(value.market.stress_pp.short) &&
+    Number.isFinite(value.market.stress_pp.long) &&
     Array.isArray(value.rows) &&
     value.rows.every(
       (row: unknown) =>

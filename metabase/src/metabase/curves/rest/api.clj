@@ -50,6 +50,19 @@
       (catch DateTimeParseException _
         (api/check-400 false (tru "snapshot_date must be a valid date in YYYY-MM-DD format."))))))
 
+(defn market-handler
+  "Serve the portfolio chart through the authenticated Metabase session."
+  [{:keys [request-method path-info query-params]} respond _raise]
+  (cond
+    (not (#{"" "/"} path-info)) (respond {:status 404})
+    (not= :get request-method) (respond {:status 405 :headers {"Allow" "GET"}})
+    :else
+    (let [date (api/check-400 (parse-snapshot-date (get query-params "date"))
+                              (tru "A market date is required."))]
+      (respond {:status 200
+                :headers {"Cache-Control" "no-store"}
+                :body (curves.core/market-curves date)}))))
+
 ;; `snapshot_date` is snake_case because the external contract mandates it; TODO add an inline-ignore budget entry
 ;; via `./bin/mage kondo-ratchets`.
 #_{:clj-kondo/ignore [:metabase/validate-defendpoint-query-params-use-kebab-case]}
