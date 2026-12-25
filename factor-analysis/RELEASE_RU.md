@@ -47,12 +47,17 @@
 
 ## Подготовка окружений
 
+До слияния в main запустите в терминале `python scripts/setup-factor-analysis-db.py dev`
+и добавьте в Git созданный SealedSecret и изменённый overlay. В dev контроллер
+работает в `infrastructure-dev`, а секрет привязан к `curves-metabase-dev`.
+Для prod нужен отдельный секрет в его namespace.
+
 | Параметр | Dev | Prod |
 | --- | --- | --- |
 | Namespace | `curves-metabase-dev` | `curves-metabase-prod` |
-| ConfigMap `portfolio-gateway`, ключ `url` | При отсутствии используется адрес из main | Обязателен |
-| Secret `factor-analysis-db`, ключ `DATABASE_DSN` | Нужен для реального расчёта | Обязателен |
-| Доступ к прокси | Штатные права dev | Только GET для администраторов |
+| ConfigMap `portfolio-gateway`, ключ `url` | Обязателен | Обязателен |
+| Secret `factor-analysis-db`, ключ `DATABASE_DSN` | Обязателен | Обязателен |
+| Доступ к прокси | Штатные права | Штатные права |
 | Расчёт отчёта | Администратор | Администратор |
 
 В ConfigMap укажите HTTPS-адрес вида `https://gateway.example.org:8443`
@@ -63,13 +68,13 @@
 
 Проверьте доступ к реестру обоих образов через `harbor-pull-secret` и наличие
 действующего `metabase-auth`. В prod эти ресурсы ожидаются от инфраструктуры.
-Расчётный сервис слушает только `127.0.0.1:8767` внутри пода. Проверка
+Metabase обращается к отдельному Deployment через `http://factor-analysis:8767`. Проверка
 `/health` показывает готовность процесса. Доступ к данным проверяйте отдельно.
 
 ## Приёмка на dev
 
 1. После сборки на main убедитесь, что dev получил два образа с одинаковым
-   тегом `sha-<40 символов>` и оба контейнера готовы.
+   тегом `sha-<40 символов>` и оба Deployment готовы.
 2. Из учётной записи администратора откройте
    [список прогонов](https://curves-dev.faberge-eggs.ru/api/portfolio/dashboard/runs).
    Ожидается HTTP 200 и JSON с обоими прогонами. При ошибке смотрите поле
@@ -81,7 +86,7 @@
    из контейнера. Команда выполняет только чтение.
 
    ```bash
-   kubectl -n curves-metabase-dev exec deployment/metabase -c factor-analysis -- \
+   kubectl -n curves-metabase-dev exec deployment/factor-analysis -- \
      python -m factor_analysis.check_curves "$DATE_A" "$DATE_B"
    ```
 
@@ -108,5 +113,4 @@
 из main автоматически. Повторите проверку на prod с его адресом и namespace.
 
 При сбое восстановите через GitOps предыдущую согласованную версию манифестов
-и обоих образов. Для первого выпуска восстановите прежний состав пода и
-закрепите предыдущую версию Metabase. Согласуйте откат миграций отдельно.
+и обоих образов. Для первого выпуска используйте [инструкцию по откату](ROLLBACK_RU.md). Согласуйте откат миграций отдельно.

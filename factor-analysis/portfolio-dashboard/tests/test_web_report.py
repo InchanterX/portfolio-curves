@@ -233,6 +233,15 @@ def test_portfolio_assistant_only_returns_verified_grounded_explanations(report_
         "history": [],
     }
     ask_url = report_url.removesuffix("/report") + "/ask"
+    monkeypatch.delenv("FACTOR_ANALYSIS_ASSISTANT_ENABLED", raising=False)
+    monkeypatch.setenv("MAI_API_KEY", "fixture-key")
+    with pytest.raises(HTTPError) as disabled:
+        post(ask_url, request)
+    assert disabled.value.code == 404
+    with post(report_url, {"mode": "alternative"}) as response:
+        assert not json.load(response)["assistant_available"]
+
+    monkeypatch.setenv("FACTOR_ANALYSIS_ASSISTANT_ENABLED", "true")
     monkeypatch.delenv("MAI_API_KEY", raising=False)
     with pytest.raises(HTTPError) as err:
         post(ask_url, request)

@@ -91,7 +91,7 @@ def metric_report(request):
             raise DataError("Для веб-отчёта поддерживается до 2500 строк, 24 колонок и 8 периодов.")
         analysis = analyze(frame, config, provenance)
         provider = None
-        if request["mode"] == "metric-demo" and os.getenv("MAI_API_KEY"):
+        if assistant_enabled() and request["mode"] == "metric-demo" and os.getenv("MAI_API_KEY"):
             provider = MAIProvider(os.environ["MAI_API_KEY"],
                                    model=os.getenv("MAI_ANALYSIS_MODEL") or "qwen3.8-flash-next",
                                    ca_file=os.getenv("MAI_CA_FILE") or None, timeout=8)
@@ -113,6 +113,10 @@ def mart_calendar():
                              {"curve_source": CURVE_SOURCE})
     dataset.manifest["curve_source"] = CURVE_SOURCE
     return dataset
+
+
+def assistant_enabled():
+    return os.getenv("FACTOR_ANALYSIS_ASSISTANT_ENABLED") == "true"
 
 
 def assistant_answer(request):
@@ -173,7 +177,7 @@ def report(request):
               for day, scenario in payload["scenarios"].items()]
     return {**payload, "comparisons": comparisons, "comparison": comparison,
             "shifts": shifts, "parallel_shift": shifted, "provenance": provenance,
-            "assistant_available": mode in ASSISTANT_MODES and bool(os.getenv("MAI_API_KEY", "").strip())}
+            "assistant_available": assistant_enabled() and mode in ASSISTANT_MODES and bool(os.getenv("MAI_API_KEY", "").strip())}
 
 
 class ReportHandler(BaseHTTPRequestHandler):
@@ -196,7 +200,7 @@ class ReportHandler(BaseHTTPRequestHandler):
         return self.reply(404, {})
 
     def do_POST(self):
-        if self.path not in ("/report", "/ask"):
+        if self.path != "/report" and not (self.path == "/ask" and assistant_enabled()):
             return self.reply(404, {})
         request = {}
         try:
@@ -232,7 +236,7 @@ class ReportHandler(BaseHTTPRequestHandler):
 
 
 def create_server(port=8767):
-    return ThreadingHTTPServer(("127.0.0.1", port), ReportHandler)
+    return ThreadingHTTPServer((os.getenv("FACTOR_ANALYSIS_HOST", "127.0.0.1"), port), ReportHandler)
 
 
 if __name__ == "__main__":

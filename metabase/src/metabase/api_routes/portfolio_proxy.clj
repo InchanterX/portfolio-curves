@@ -13,8 +13,7 @@
 
 (set! *warn-on-reflection* true)
 
-(def ^:private dev-gateway "https://95.31.6.128:61945")
-(def ^:private origin "https://curves-dev.faberge-eggs.ru")
+(def ^:private origin (System/getenv "MB_SITE_URL"))
 
 (defn- read-path? [path]
   (or (#{"/dashboard/runs" "/dashboard/deals" "/dashboard/table" "/dashboard/deal_tracer.csv"} path)
@@ -24,8 +23,7 @@
   {:status status :body {:message message}})
 
 (defn- gateway-origin []
-  (when-let [configured (or (settings/portfolio-gateway-url)
-                            (when-not (settings/portfolio-proxy-restricted) dev-gateway))]
+  (when-let [configured (settings/portfolio-gateway-url)]
     (try
       (let [uri (URI. configured)]
         (when (and (= "https" (.getScheme uri))
@@ -101,7 +99,7 @@
               (#{"/dashboard/generate" "/api/v1/calculations/import-csv"} path-info)))
     (failure 404 "Unknown portfolio operation")
 
-    (not= origin (get headers "origin"))
+    (or (str/blank? origin) (not= origin (get headers "origin")))
     (failure 403 "Invalid origin")
 
     (= path-info "/dashboard/generate")

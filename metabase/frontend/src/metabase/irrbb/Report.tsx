@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { t } from "ttag";
 
+import { getUser } from "metabase/current-user";
+import { useSelector } from "metabase/redux";
 import { Link, useLocation } from "metabase/router";
 import { irrbbUrl } from "metabase/urls/irrbb";
 import {
@@ -95,6 +97,7 @@ export function ReportPage({
 }
 
 function Result({ id }: { id: string }) {
+  const user = useSelector(getUser);
   const root = portfolioUrl("/v1/runs/" + encodeURIComponent(id));
   const importLabels: Record<string, string> = {
     active: t`импорт завершён`,
@@ -241,9 +244,11 @@ function Result({ id }: { id: string }) {
           </table>
         </div>
       </section>
-      <Link to={irrbbUrl("factor-analysis", id)}>
-        {t`Открыть в факторном анализе →`}
-      </Link>
+      {user?.is_superuser && (
+        <Link to={irrbbUrl("factor-analysis", id)}>
+          {t`Открыть в факторном анализе →`}
+        </Link>
+      )}
       <Details
         key={revision}
         root={root}

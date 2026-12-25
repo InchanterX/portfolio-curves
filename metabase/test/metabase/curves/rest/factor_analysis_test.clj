@@ -27,4 +27,5 @@
   (let [request {:question "Почему изменился PV?"
                  :facts [{:id "comparison" :text "PV снизилась" :source "comparison"}]
                  :history []}]
-    (mt/user-http-request :rasta :post 403 "factor-analysis/ask" request)))
+    (mt/user-http-request :rasta :post 403 "factor-analysis/ask" request)
+    (mt/user-http-request :crowberto :post 404 "factor-analysis/ask" request)))

@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: metabase
+spec:
+  template:
+    spec:
+      containers:
+        - name: app
+          env:
+            - name: MB_PORTFOLIO_GATEWAY_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: portfolio-gateway
+                  key: url
+                  optional: false
+            - name: MB_FACTOR_ANALYSIS_URL
+              value: http://factor-analysis:8767
+            - name: MB_PORTFOLIO_PROXY_ENABLED
+              value: "true"
+            - name: MB_PORTFOLIO_PROXY_RESTRICTED
+              value: "false"

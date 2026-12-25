@@ -7,7 +7,6 @@ from pathlib import Path
 OVERLAYS = Path("kustomization/metabase/overlays")
 REGISTRY = "registry.faberge-eggs.ru/curves"
 COMPONENT = "- ../../components/factor-analysis"
-PROD_PATCH = "- path: factor-analysis.yaml"
 IMAGES = ("metabase", "factor-analysis")
 
 
@@ -35,10 +34,6 @@ def activate(environment, sha):
         if "components:" in text or text.count("\npatches:\n") != 1:
             raise ValueError("Unexpected Metabase overlay structure")
         text = text.replace("\npatches:\n", f"\ncomponents:\n{COMPONENT}\npatches:\n")
-    if environment == "prod" and PROD_PATCH not in text.splitlines():
-        if text.count("- path: configuration.yaml\n") != 1:
-            raise ValueError("Missing prod configuration patch")
-        text = text.replace("- path: configuration.yaml\n", f"- path: configuration.yaml\n{PROD_PATCH}\n")
     for name in IMAGES:
         prefix = f"- name: {REGISTRY}/{name}\n"
         if prefix not in text and name == "factor-analysis":

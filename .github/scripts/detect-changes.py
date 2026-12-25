@@ -8,6 +8,7 @@ import argparse
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 COMPONENTS = {
@@ -18,9 +19,15 @@ COMPONENTS = {
 }
 SHARED = [".github/scripts/detect-changes.py", ".github/workflows/cicd.yml"]
 EXTRA_CONTEXTS = {"metabase": [
-    "factor-analysis", "scripts/check-factor-analysis.sh",
+    "factor-analysis/portfolio-dashboard/src",
+    "factor-analysis/portfolio-dashboard/certs",
+    "factor-analysis/portfolio-dashboard/Dockerfile",
+    "factor-analysis/portfolio-dashboard/.dockerignore",
+    "factor-analysis/portfolio-dashboard/pyproject.toml",
+    "factor-analysis/portfolio-dashboard/uv.lock",
+    "scripts/check-factor-analysis.sh",
     ".github/scripts/metabase_release.py", ".github/scripts/test_metabase_release.py",
-    "kustomization/metabase/components", "kustomization/metabase/overlays/prod/factor-analysis.yaml",
+    "kustomization/metabase/components",
 ]}
 
 
@@ -48,10 +55,18 @@ def select(event, revision, base="", requested="auto"):
                 raise ValueError("Cannot determine PR merge base")
             previous = merge_base.stdout.strip()
         elif requested == "auto":
+            if name == "metabase" and git(
+                "cat-file", "-e", f"{revision}:kustomization/metabase/overlays/dev/rollback.pin"
+            ).returncode == 0:
+                continue
             overlay = git("show", f"{revision}:kustomization/{name}/overlays/dev/kustomization.yaml")
             match = re.search(r"^\s*newTag:\s*['\"]?sha-([0-9a-f]{40})['\"]?\s*$", overlay.stdout, re.MULTILINE)
             if match:
                 candidate = match[1]
+                if name == "metabase" and "components/factor-analysis" in overlay.stdout:
+                    tags = re.findall(r"^\s*newTag:\s*sha-([0-9a-f]{40})\s*$", overlay.stdout, re.MULTILINE)
+                    if tags != [candidate, candidate]:
+                        raise ValueError("Mixed or missing Metabase and factor-analysis tags")
                 if git("merge-base", "--is-ancestor", candidate, revision).returncode == 0:
                     previous = candidate
         if requested == "auto" and previous:
@@ -67,6 +82,9 @@ def select(event, revision, base="", requested="auto"):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    if sys.argv[1:] == ["--metabase-contexts"]:
+        print(*EXTRA_CONTEXTS["metabase"], sep="\n")
+        sys.exit(0)
     parser.add_argument("--event", choices=["push", "pull_request", "workflow_dispatch"], required=True)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--base", default="")

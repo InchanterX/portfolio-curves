@@ -8,17 +8,47 @@ import {
   setupPublishedPortfolioRuns,
 } from "__support__/server-mocks/factor-analysis";
 import { setupIrrbbEndpoints } from "__support__/server-mocks/irrbb";
+import { createMockState } from "__support__/state";
 import { act, renderWithProviders, screen, waitFor } from "__support__/ui";
 import { closeNavbar } from "metabase/redux/app";
 import { RouterProviderMemory } from "metabase/router";
 import { getIsNavbarOpen } from "metabase/selectors/app";
 import { irrbbUrl } from "metabase/urls/irrbb";
 
+import { createMockUser } from "metabase-types/api/mocks";
+
 import { stressPv } from "./DateComparison";
 import { scenarioAmounts } from "./DealAnalysis";
 import { irrbbRoutes } from "./routes";
 
+const admin = {
+  storeInitialState: createMockState({
+    currentUser: createMockUser({ is_superuser: true }),
+  }),
+};
+
 describe("Factor analysis", () => {
+  it("blocks direct access for ordinary users before requesting data", async () => {
+    renderWithProviders(
+      <RouterProviderMemory
+        loadingFallback={<div />}
+        initialRoute={irrbbUrl("factor-analysis")}
+        routes={irrbbRoutes}
+      />,
+      {
+        storeInitialState: createMockState({
+          currentUser: createMockUser({ is_superuser: false }),
+        }),
+      },
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "только администраторам",
+    );
+    expect(
+      fetchMock.callHistory.calls("path:/api/factor-analysis/report"),
+    ).toHaveLength(0);
+  });
+
   it("reopens the main sidebar during loading and after an error", async () => {
     const finish = setupPendingPortfolioRuns();
     setupFactorAnalysisAccessDenied();
@@ -28,6 +58,7 @@ describe("Factor analysis", () => {
         initialRoute={irrbbUrl("factor-analysis")}
         routes={irrbbRoutes}
       />,
+      admin,
     );
     const menu = { name: "Открыть меню разделов" };
     async function reopenMenu() {
@@ -58,6 +89,7 @@ describe("Factor analysis", () => {
         initialRoute={irrbbUrl("factor-analysis") + "?run=abc"}
         routes={irrbbRoutes}
       />,
+      admin,
     );
     expect(await screen.findByRole("alert")).toBeVisible();
     expect(
@@ -74,6 +106,7 @@ describe("Factor analysis", () => {
         initialRoute={irrbbUrl("factor-analysis")}
         routes={irrbbRoutes}
       />,
+      admin,
     );
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "нужны права администратора",
@@ -103,6 +136,7 @@ function openPublishedRun(options: SetupOpts = {}) {
       initialRoute={irrbbUrl("factor-analysis", selected)}
       routes={irrbbRoutes}
     />,
+    admin,
   );
   return request;
 }
@@ -159,6 +193,7 @@ it("keeps local preview diagnostics out of the dashboard and exposes the switch 
       initialRoute={irrbbUrl("factor-analysis")}
       routes={irrbbRoutes}
     />,
+    admin,
   );
   await screen.findByRole("status");
   failGateway();

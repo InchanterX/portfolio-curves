@@ -3,6 +3,7 @@ import { t } from "ttag";
 
 import { useGetFactorDashboardQuery } from "metabase/api/factor-analysis";
 import { getErrorMessage } from "metabase/api/utils/errors";
+import { getUser } from "metabase/current-user";
 import { useDispatch, useSelector } from "metabase/redux";
 import { openNavbar } from "metabase/redux/app";
 import { useSearchParams } from "metabase/router";
@@ -57,6 +58,18 @@ function useLocalPreview(enabled: boolean, waiting: boolean) {
 }
 
 export function FactorAnalysisPage() {
+  const user = useSelector(getUser);
+  if (!user?.is_superuser) {
+    return (
+      <div role="alert">
+        {t`Факторный анализ доступен только администраторам.`}
+      </div>
+    );
+  }
+  return <AdminFactorAnalysisPage />;
+}
+
+function AdminFactorAnalysisPage() {
   const [params, setParams] = useSearchParams();
   const selected = params.get("run");
   return (

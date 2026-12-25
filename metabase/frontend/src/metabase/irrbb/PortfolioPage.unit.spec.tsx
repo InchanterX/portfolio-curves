@@ -1,4 +1,3 @@
-import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import fetchMock from "fetch-mock";
 
@@ -6,20 +5,30 @@ import {
   setupCsvImportEndpoint,
   setupIrrbbEndpoints,
 } from "__support__/server-mocks/irrbb";
+import { createMockState } from "__support__/state";
+import { renderWithProviders, screen } from "__support__/ui";
 import { RouterProviderMemory } from "metabase/router";
 import { type IrrbbView, irrbbUrl } from "metabase/urls/irrbb";
+import { createMockUser } from "metabase-types/api/mocks";
 
 import { irrbbRoutes } from "./routes";
+
+const admin = {
+  storeInitialState: createMockState({
+    currentUser: createMockUser({ is_superuser: true }),
+  }),
+};
 
 type SetupOpts = { view: IrrbbView };
 function setup({ view }: SetupOpts) {
   setupIrrbbEndpoints();
-  render(
+  renderWithProviders(
     <RouterProviderMemory
       loadingFallback={<div />}
       initialRoute={irrbbUrl(view)}
       routes={irrbbRoutes}
     />,
+    admin,
   );
 }
 

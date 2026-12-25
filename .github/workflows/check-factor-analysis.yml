@@ -1,0 +1,39 @@
+name: Check Metabase factor analysis
+on:
+  workflow_dispatch:
+    inputs:
+      checks:
+        description: Test suite
+        type: choice
+        options: [frontend, backend, all]
+        default: all
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(inputs.checks == 'all' && '["frontend","bridge"]' || inputs.checks == 'backend' && '["bridge"]' || '["frontend"]') }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5.2.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version-file: metabase/package.json
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+        with:
+          version: '0.9.7'
+      - name: Install Clojure CLI
+        run: |
+          curl -fsSLO https://download.clojure.org/install/linux-install-1.12.0.1488.sh
+          sudo bash linux-install-1.12.0.1488.sh
+      - run: bash scripts/check-factor-analysis.sh ${{ matrix.suite }}

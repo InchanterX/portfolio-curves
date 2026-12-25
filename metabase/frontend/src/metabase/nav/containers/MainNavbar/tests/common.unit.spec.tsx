@@ -33,7 +33,7 @@ describe("nav > containers > MainNavbar", () => {
   });
 
   it("shows portfolio links in order immediately after Home", async () => {
-    await setup();
+    await setup({ user: createMockUser({ is_superuser: true }) });
     const links = screen.getAllByRole("link");
     const home = screen.getByRole("link", { name: /Home/i });
     const first = links.indexOf(home) + 1;

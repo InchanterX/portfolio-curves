@@ -1,5 +1,5 @@
 (ns metabase.curves.rest.factor-analysis
-  "Authenticated IRRBB bridge to the loopback portfolio calculator."
+  "Authenticated IRRBB bridge to the internal portfolio calculator."
   (:require
    [metabase.api.common :as api]
    [metabase.api.macros :as api.macros]
@@ -28,13 +28,23 @@
    ;; The Python calculator owns validation of the uploaded portfolio and CSV contracts.
    [:dataset {:optional true} [:map {:closed false}]]])
 
+(defn- calculator-origin []
+  (let [origin (or (System/getenv "MB_FACTOR_ANALYSIS_URL") "http://127.0.0.1:8767")
+        uri    (URI/create origin)]
+    (when-not (and (= "http" (.getScheme uri))
+                   (.getHost uri)
+                   (<= 1 (.getPort uri) 65535)
+                   (= origin (str "http://" (.getHost uri) ":" (.getPort uri))))
+      (throw (IllegalArgumentException. "Invalid calculator origin")))
+    origin))
+
 (defn- request-calculator [path body limit timeout]
   (let [payload (.getBytes ^String (json/encode body) StandardCharsets/UTF_8)]
     (if (> (alength payload) limit)
       {:status 413 :headers {"Cache-Control" "no-store"}
        :body {:message "Данные запроса слишком большие."}}
       (try
-        (let [request (-> (HttpRequest/newBuilder (URI/create (str "http://127.0.0.1:8767" path)))
+        (let [request (-> (HttpRequest/newBuilder (URI/create (str (calculator-origin) path)))
                           (.timeout (Duration/ofSeconds timeout))
                           (.header "Content-Type" "application/json")
                           (.POST (HttpRequest$BodyPublishers/ofByteArray payload))
@@ -43,6 +53,7 @@
           {:status (.statusCode upstream)
            :headers {"Cache-Control" "no-store"}
            :body (json/decode (.body upstream))})
+        (catch IllegalArgumentException _ unavailable)
         (catch IOException _ unavailable)
         (catch InterruptedException _
           (.interrupt (Thread/currentThread))
@@ -61,4 +72,6 @@
                                         [:facts [:vector [:map {:closed false}]]]
                                         [:history {:optional true} [:vector :string]]]]
   (api/check-superuser)
-  (request-calculator "/ask" body 64000 90))
+  (if (= "true" (System/getenv "FACTOR_ANALYSIS_ASSISTANT_ENABLED"))
+    (request-calculator "/ask" body 64000 90)
+    {:status 404 :body {:message "Помощник отключён."}}))

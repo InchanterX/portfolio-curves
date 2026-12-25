@@ -146,7 +146,7 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: ${{ github.event_name != 'pull_request' && format('type=gha,mode=max,scope={0}', matrix.name) || '' }}
 
-      - name: Build factor analysis sidecar
+      - name: Build factor analysis service
         if: matrix.name == 'metabase'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
         with:
@@ -154,6 +154,8 @@ jobs:
           platforms: linux/amd64
           push: ${{ github.event_name != 'pull_request' }}
           tags: registry.faberge-eggs.ru/curves/factor-analysis:sha-${{ github.sha }}
+          cache-from: type=gha,scope=factor-analysis
+          cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max,scope=factor-analysis' || '' }}
 
   update-dev:
     needs: [detect, build]
@@ -178,8 +180,13 @@ jobs:
           while read -r context; do
             extra=()
             if [[ "$context" == metabase ]]; then
-              extra+=(factor-analysis scripts/check-factor-analysis.sh .github/scripts/metabase_release.py .github/scripts/test_metabase_release.py
-                      kustomization/metabase/components kustomization/metabase/overlays/prod/factor-analysis.yaml)
+              if git cat-file -e origin/main:kustomization/metabase/overlays/dev/rollback.pin 2>/dev/null; then
+                echo 'Metabase rollback is pinned. Remove rollback.pin before publishing.'
+                exit 1
+              fi
+              extra+=(kustomization/metabase/overlays/dev/kustomization.yaml)
+              mapfile -t contexts < <(python .github/scripts/detect-changes.py --metabase-contexts)
+              extra+=("${contexts[@]}")
             fi
             git diff --quiet "$SOURCE_SHA" origin/main -- "$context" \
               "${extra[@]}" .github/scripts/detect-changes.py .github/workflows/cicd.yml || {
@@ -191,7 +198,12 @@ jobs:
           while read -r component; do
             file="kustomization/$component/overlays/dev/kustomization.yaml"
             if [[ "$component" == metabase ]]; then
+              if ! grep -Fxq -- '- factor-analysis-db.yaml' "$file"; then
+                echo 'Run scripts/setup-factor-analysis-db.py dev and commit the SealedSecret first.'
+                exit 1
+              fi
               python .github/scripts/metabase_release.py dev "$SOURCE_SHA"
+              kubectl kustomize kustomization/metabase/overlays/dev > /dev/null
             else
               sed -i -E "s/^([[:space:]]*newTag:).*/\1 sha-$SOURCE_SHA/" "$file"
               sed -i '/^[[:space:]]*digest:/d' "$file"

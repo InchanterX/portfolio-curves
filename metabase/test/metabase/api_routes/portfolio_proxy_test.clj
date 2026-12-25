@@ -1,13 +1,18 @@
 (ns metabase.api-routes.portfolio-proxy-test
   (:require
    [clj-http.client :as http]
-   [clojure.test :refer [deftest is]]
+   [clojure.test :refer [deftest is use-fixtures]]
    [metabase.api-routes.portfolio-proxy :as proxy]
    [metabase.api-routes.portfolio-settings :as settings]
    [metabase.api.common :as api])
   (:import
    (java.io ByteArrayInputStream)
    (java.net SocketTimeoutException)))
+
+(use-fixtures :each
+  (fn [test]
+    (with-redefs [settings/portfolio-gateway-url (constantly "https://95.31.6.128:61945")]
+      (with-redefs-fn {#'proxy/origin "https://curves-dev.faberge-eggs.ru"} test))))
 
 (def ^:private read-request
   {:request-method :get
@@ -36,6 +41,15 @@
     (is (= 504 (:status (proxy/handle true read-request)))))
   (with-redefs [http/request (constantly {:status 302 :headers {"Location" "https://example.org"}})]
     (is (= 502 (:status (proxy/handle true read-request))))))
+
+(deftest generation-for-ordinary-user-test
+  (binding [api/*is-superuser?* false]
+    (with-redefs [settings/portfolio-proxy-restricted (constantly false)
+                  http/request (constantly {:status 202})]
+      (is (= 202 (:status (proxy/handle true {:request-method :post
+                                              :path-info "/dashboard/generate"
+                                              :headers {"origin" "https://curves-dev.faberge-eggs.ru"}
+                                              :body {:portfolio "sample"}})))))))
 
 (deftest upload-test
   (let [body (ByteArrayInputStream. (byte-array 42))
