@@ -38,16 +38,32 @@ async function api<T>(
   return data;
 }
 
-function Chart() {
+function Chart({ date }: { date: string }) {
   const [data, set] = useState<Curves>();
-  const [error, fail] = useState("");
+  const [failed, fail] = useState(false);
   useEffect(() => {
-    api(isCurves, "curves")
-      .then(set)
-      .catch((e: unknown) => fail(String(e)));
-  }, []);
+    const controller = new AbortController();
+    const query = new URLSearchParams({ date });
+    fetch(`/api/market-curves?${query}`, { signal: controller.signal })
+      .then(async (res) => {
+        const value: unknown = await res.json();
+        if (!res.ok || !isCurves(value) || value.market.report_date !== date) {
+          throw new Error();
+        }
+        set(value);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          fail(true);
+        }
+      });
+    return () => controller.abort();
+  }, [date]);
+  if (failed) {
+    return <p role="alert">{t`Не удалось загрузить график кривых`}</p>;
+  }
   if (!data) {
-    return <p role="status">{error || t`Загружаем кривые…`}</p>;
+    return <p role="status">{t`Загружаем кривые…`}</p>;
   }
   return <Market data={data} />;
 }
@@ -597,7 +613,7 @@ export function PortfolioPage({ view }: { view: IrrbbView }) {
         <>
           <div className={S.desk}>
             <Launch info={info} />
-            <Chart />
+            <Chart key={info.date} date={info.date} />
           </div>
           <section className={S.recent}>
             <Runs info={info} recent />

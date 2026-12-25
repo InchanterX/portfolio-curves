@@ -12,7 +12,7 @@ export function setupIrrbbEndpoints() {
     date: "2022-08-31",
     tables: ["public.cp_runs", "curated"],
   });
-  fetchMock.get("path:/dashboard/curves", {
+  const marketCurves = {
     market: {
       report_date: "2022-08-31",
       source: "https://www.cbr.ru/",
@@ -20,7 +20,12 @@ export function setupIrrbbEndpoints() {
       zcyc_percent: [[1, 10]],
     },
     rows: [{ scenario_code: "base", tenor_years: 1, df: 90 }],
-  });
+  };
+  fetchMock.get(
+    "path:/api/market-curves",
+    marketCurves,
+    { name: "market-curves" },
+  );
   fetchMock.get("path:/dashboard/table", {
     columns: ["deal_id"],
     rows: [["42"]],

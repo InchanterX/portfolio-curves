@@ -29,11 +29,26 @@ describe("Portfolio pages", () => {
     expect(
       await screen.findByRole("img", { name: /Годовая доходность/ }),
     ).toBeInTheDocument();
+    expect(
+      fetchMock.callHistory.called("/api/market-curves?date=2022-08-31"),
+    ).toBe(true);
     await userEvent.click(
       screen.getByRole("button", { name: /Запустить расчёт/ }),
     );
     expect(await screen.findByText("Стоимость портфеля")).toBeInTheDocument();
   });
+
+  it("reports an HTML response only in the chart", async () => {
+    setup({ view: "calculate" });
+    fetchMock.modifyRoute("market-curves", { response: "<html></html>" });
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Не удалось загрузить график кривых",
+    );
+    expect(
+      screen.getByRole("button", { name: /Запустить расчёт/ }),
+    ).toBeInTheDocument();
+  });
+
   it("links history to tables and a specific deal in the report", async () => {
     setup({ view: "history" });
     await userEvent.click(await screen.findByRole("link", { name: "Таблицы" }));
