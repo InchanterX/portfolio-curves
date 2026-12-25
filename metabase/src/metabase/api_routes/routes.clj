@@ -27,6 +27,7 @@
    [metabase.comments.api]
    [metabase.config.core :as config]
    [metabase.curves.rest.api]
+   [metabase.curves.rest.factor-analysis]
    [metabase.dashboards-rest.api]
    [metabase.data-studio.api]
    [metabase.documents.api]
@@ -103,6 +104,7 @@
          metabase.collections-rest.api/keep-me
          metabase.dashboards-rest.api/keep-me
          metabase.curves.rest.api/keep-me
+         metabase.curves.rest.factor-analysis/keep-me
          metabase.data-studio.api/keep-me
          metabase.documents.api/keep-me
          metabase.eid-translation.api/keep-me
@@ -250,6 +252,7 @@
    "/embedding-sdk"        (+auth metabase.embedding-rest.api/sdk-routes)
    "/eval-trace"           (metabase.ai-tracing.api/+eval-capture-enabled metabase.ai-tracing.api/routes)
    "/exploration"          (+auth metabase.explorations.api/routes)
+   "/factor-analysis"      (+auth 'metabase.curves.rest.factor-analysis)
    "/field"                (+auth metabase.warehouse-schema-rest.api/field-routes)
    "/frontend-errors"      metabase.frontend-errors.api/routes
    "/geojson"              'metabase.geojson.rest.api
@@ -264,6 +267,10 @@
    ;; `/mcp` is a legacy alias of the canonical `/metabase-mcp` below, kept for back-compat with
    ;; existing clients. See [[metabase.mcp.paths/endpoint-paths]].
    "/mcp"                  (metabase.mcp.v2.api/+mcp-enabled metabase.mcp.v2.api/handler)
+   "/market-curves"        (+auth
+                            (open-api/handler-with-open-api-spec
+                             metabase.curves.rest.api/market-handler
+                             (constantly nil)))
    "/measure"              (+auth 'metabase.measures.api)
    "/metabase-mcp"         (metabase.mcp.v2.api/+mcp-enabled metabase.mcp.v2.api/handler)
    "/metabot"              metabase.metabot.api/routes

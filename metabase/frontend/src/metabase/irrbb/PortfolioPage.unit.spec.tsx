@@ -1,4 +1,3 @@
-import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import fetchMock from "fetch-mock";
 
@@ -6,20 +5,30 @@ import {
   setupCsvImportEndpoint,
   setupIrrbbEndpoints,
 } from "__support__/server-mocks/irrbb";
+import { createMockState } from "__support__/state";
+import { renderWithProviders, screen } from "__support__/ui";
 import { RouterProviderMemory } from "metabase/router";
 import { type IrrbbView, irrbbUrl } from "metabase/urls/irrbb";
+import { createMockUser } from "metabase-types/api/mocks";
 
 import { irrbbRoutes } from "./routes";
+
+const admin = {
+  storeInitialState: createMockState({
+    currentUser: createMockUser({ is_superuser: true }),
+  }),
+};
 
 type SetupOpts = { view: IrrbbView };
 function setup({ view }: SetupOpts) {
   setupIrrbbEndpoints();
-  render(
+  renderWithProviders(
     <RouterProviderMemory
       loadingFallback={<div />}
       initialRoute={irrbbUrl(view)}
       routes={irrbbRoutes}
     />,
+    admin,
   );
 }
 
@@ -29,11 +38,29 @@ describe("Portfolio pages", () => {
     expect(
       await screen.findByRole("img", { name: /Годовая доходность/ }),
     ).toBeInTheDocument();
+    expect(
+      fetchMock.callHistory.called("/api/market-curves?date=2022-08-31"),
+    ).toBe(true);
     await userEvent.click(
       screen.getByRole("button", { name: /Запустить расчёт/ }),
     );
     expect(await screen.findByText("Стоимость портфеля")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Открыть в факторном анализе/ }),
+    ).toHaveAttribute("href", "/irrbb/factor-analysis?run=abc");
   });
+
+  it("reports an HTML response only in the chart", async () => {
+    setup({ view: "calculate" });
+    fetchMock.modifyRoute("market-curves", { response: "<html></html>" });
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Не удалось загрузить график кривых",
+    );
+    expect(
+      screen.getByRole("button", { name: /Запустить расчёт/ }),
+    ).toBeInTheDocument();
+  });
+
   it("links history to tables and a specific deal in the report", async () => {
     setup({ view: "history" });
     await userEvent.click(await screen.findByRole("link", { name: "Таблицы" }));

@@ -161,19 +161,23 @@ export function MainNavbarView({
             >
               {t`Home`}
             </SidebarLink>
-            {irrbbLinks(pathname, search).map(
-              ({ view, label, icon, url, selected }) => (
-                <SidebarLink
-                  key={view}
-                  icon={icon}
-                  url={url}
-                  isSelected={selected}
-                  onClick={onItemSelect}
-                >
-                  {label}
-                </SidebarLink>
-              ),
-            )}
+            {irrbbLinks(pathname, search)
+              .filter(
+                ({ view }) => view !== "factor-analysis" || currentUser?.is_superuser,
+              )
+              .map(
+                ({ view, label, icon, url, selected }) => (
+                  <SidebarLink
+                    key={view}
+                    icon={icon}
+                    url={url}
+                    isSelected={selected}
+                    onClick={onItemSelect}
+                  >
+                    {label}
+                  </SidebarLink>
+                ),
+              )}
           </SidebarSection>
 
           {/* Tenant users don't see the section about "External collections" */}

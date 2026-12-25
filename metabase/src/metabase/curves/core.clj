@@ -84,3 +84,30 @@
                         snapshot-date expected-row-count (count rows)))
     {:snapshot-date snapshot-date
      :rows          rows}))
+
+(def ^:private market-sql
+  (str "SELECT q.tenor_years::double precision AS tenor_years, "
+       "q.rate_pct::double precision AS rate_pct, "
+       "m.parallel_shift_pp, m.short_shift_pp, m.long_shift_pp "
+       "FROM mart.v_curve q "
+       "JOIN calc.curve_run r ON r.curve_id = q.curve_id "
+       "JOIN app.methodology_version m ON m.id = r.methodology_id "
+       "WHERE r.id = (SELECT DISTINCT curve_run_id FROM mart.v_irrbb_curve "
+       "WHERE curve_date = ? AND source = 'cbr' AND curve_code = 'zcyc' AND currency_code = 'RUB') "
+       "ORDER BY q.tenor_years"))
+
+(defn market-curves
+  "Return the scenario grid, original CBR quotes and shock parameters for the calculation date."
+  [^LocalDate snapshot-date]
+  (let [{:keys [rows]} (export-rows snapshot-date)
+        quotes         (into [] (sql-jdbc.execute/reducible-query
+                                 (driver.u/lib-database (curves.db/warehouse-database-id))
+                                 [market-sql (Date/valueOf snapshot-date)]))
+        params         (api/check-404 (first quotes) (tru "No market quotes found for this date."))]
+    {:market {:report_date  (str snapshot-date)
+              :source       "https://www.cbr.ru/"
+              :stress_pp    {:parallel (:parallel_shift_pp params)
+                             :short    (:short_shift_pp params)
+                             :long     (:long_shift_pp params)}
+              :zcyc_percent (mapv (juxt :tenor_years :rate_pct) quotes)}
+     :rows   rows}))

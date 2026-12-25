@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: factor-analysis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: factor-analysis
+  template:
+    metadata:
+      labels:
+        app: factor-analysis
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: harbor-pull-secret
+      containers:
+        - name: factor-analysis
+          image: registry.faberge-eggs.ru/curves/factor-analysis
+          ports:
+            - name: http
+              containerPort: 8767
+          env:
+            - name: FACTOR_ANALYSIS_HOST
+              value: 0.0.0.0
+            - name: DATABASE_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: factor-analysis-db
+                  key: DATABASE_DSN
+                  optional: false
+            - name: TMPDIR
+              value: /work
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            timeoutSeconds: 4
+            periodSeconds: 15
+          volumeMounts:
+            - name: factor-analysis-work
+              mountPath: /work
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: '1'
+              memory: 768Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+      volumes:
+        - name: factor-analysis-work
+          emptyDir:
+            medium: Memory
+            sizeLimit: 256Mi

@@ -1,0 +1,14 @@
+*
+!pyproject.toml
+!uv.lock
+!certs/
+!certs/russian-trusted.pem
+!src/
+!src/**
+**/__pycache__/
+**/*.pyc
+**/*.egg-info/
+# Standalone CLI rendering assets are not served by the React dashboard.
+src/**/*.html
+src/**/*.css
+src/**/*.js

@@ -2,15 +2,18 @@
   "Forward only the IRRBB operations supported by the calculation gateway."
   (:require
    [clj-http.client :as http]
-   [clojure.string :as str])
+   [clojure.string :as str]
+   [metabase.api-routes.portfolio-settings :as settings]
+   [metabase.api.common :as api]
+   [metabase.util.log :as log])
   (:import
    (java.io InputStream)
-   (java.net SocketTimeoutException)))
+   (java.net SocketException SocketTimeoutException URI URISyntaxException UnknownHostException)
+   (javax.net.ssl SSLException)))
 
 (set! *warn-on-reflection* true)
 
-(def ^:private gateway "https://95.31.6.128:61945")
-(def ^:private origin "https://curves-dev.faberge-eggs.ru")
+(def ^:private origin (System/getenv "MB_SITE_URL"))
 
 (defn- read-path? [path]
   (or (#{"/dashboard/runs" "/dashboard/deals" "/dashboard/table" "/dashboard/deal_tracer.csv"} path)
@@ -19,7 +22,27 @@
 (defn- failure [status message]
   {:status status :body {:message message}})
 
-(defn- relay [{:keys [request-method path-info query-string]} opts]
+(defn- gateway-origin []
+  (when-let [configured (settings/portfolio-gateway-url)]
+    (try
+      (let [uri (URI. configured)]
+        (when (and (= "https" (.getScheme uri))
+                   (.getHost uri)
+                   (or (= -1 (.getPort uri)) (<= 1 (.getPort uri) 65535))
+                   (not (.getUserInfo uri))
+                   (not (.getQuery uri))
+                   (not (.getFragment uri))
+                   (#{"" "/"} (.getPath uri)))
+          (str "https://" (.getRawAuthority uri))))
+      (catch URISyntaxException _ nil))))
+
+(defn- gateway-failure [status code]
+  ;; Never log the query string, the upstream response or credentials.
+  (log/warnf "Portfolio gateway request failed (%s)" code)
+  {:status status :headers {"Cache-Control" "no-store"}
+   :body {:message "Portfolio gateway unavailable" :code code}})
+
+(defn- forward [gateway {:keys [request-method path-info query-string]} opts]
   (try
     (let [response (http/request
                     (merge {:method             request-method
@@ -27,6 +50,7 @@
                             :as                 :stream
                             :redirect-strategy  :none
                             :throw-exceptions   false
+                            :retry-handler      (constantly false)
                             :connection-timeout 3000
                             :socket-timeout     60000}
                            opts))
@@ -34,7 +58,7 @@
       (if (or (<= 300 status 399) (>= status 500))
         (do
           (when body (.close ^InputStream body))
-          (failure 502 "Portfolio gateway unavailable"))
+          (gateway-failure 502 (str "upstream-http-" status)))
         {:status  status
          :headers (into {"Cache-Control" "no-store"}
                         (for [k ["Content-Type" "Content-Disposition" "ETag"]
@@ -43,9 +67,20 @@
                           [k v]))
          :body    body}))
     (catch SocketTimeoutException _
-      (failure 504 "Portfolio gateway timed out"))
+      (gateway-failure 504 "timeout"))
+    (catch UnknownHostException _
+      (gateway-failure 502 "dns"))
+    (catch SSLException _
+      (gateway-failure 502 "tls"))
+    (catch SocketException _
+      (gateway-failure 502 "connection"))
     (catch Exception _
-      (failure 502 "Portfolio gateway unavailable"))))
+      (gateway-failure 502 "transport"))))
+
+(defn- relay [request opts]
+  (if-let [gateway (gateway-origin)]
+    (forward gateway request opts)
+    (gateway-failure 503 "gateway-configuration")))
 
 (defn handle
   "Handle a request after the /api/portfolio prefix and Metabase authentication."
@@ -54,6 +89,9 @@
     (not enabled?)
     (failure 404 "Portfolio proxy disabled")
 
+    (and (settings/portfolio-proxy-restricted) (not (and api/*is-superuser?* (= :get request-method))))
+    (failure 403 "Only administrators can read portfolio data")
+
     (and (= :get request-method) (read-path? path-info))
     (relay request {})
 
@@ -61,7 +99,7 @@
               (#{"/dashboard/generate" "/api/v1/calculations/import-csv"} path-info)))
     (failure 404 "Unknown portfolio operation")
 
-    (not= origin (get headers "origin"))
+    (or (str/blank? origin) (not= origin (get headers "origin")))
     (failure 403 "Invalid origin")
 
     (= path-info "/dashboard/generate")

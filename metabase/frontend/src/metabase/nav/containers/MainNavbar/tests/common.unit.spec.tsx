@@ -33,17 +33,18 @@ describe("nav > containers > MainNavbar", () => {
   });
 
   it("shows portfolio links in order immediately after Home", async () => {
-    await setup();
+    await setup({ user: createMockUser({ is_superuser: true }) });
     const links = screen.getAllByRole("link");
     const home = screen.getByRole("link", { name: /Home/i });
     const first = links.indexOf(home) + 1;
     expect(
-      links.slice(first, first + 4).map((link) => link.getAttribute("href")),
+      links.slice(first, first + 5).map((link) => link.getAttribute("href")),
     ).toEqual([
       "/irrbb/calculate",
       "/irrbb/history",
       "/irrbb/tables",
       "/irrbb/report",
+      "/irrbb/factor-analysis",
     ]);
   });
 

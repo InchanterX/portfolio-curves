@@ -78,3 +78,14 @@
             (is (= 200 (:status response)))))
         (testing "400 on an unsupported format"
           (client/client :get 400 "v1/curves" api-key-headers :format "csv"))))))
+
+(deftest market-curves-test
+  (testing "requires a session and a valid date"
+    (client/client :get 401 "market-curves" :date "2026-12-24")
+    (mt/user-http-request :rasta :get 400 "market-curves")
+    (mt/user-http-request :rasta :get 400 "market-curves" :date "2026-02-30"))
+  (testing "serves the requested snapshot as JSON without an API key"
+    (mt/with-dynamic-fn-redefs [curves.core/market-curves
+                                (fn [date] {:market {:report_date (str date)} :rows []})]
+      (is (= {:market {:report_date "2026-12-24"} :rows []}
+             (mt/user-http-request :rasta :get 200 "market-curves" :date "2026-12-24"))))))
